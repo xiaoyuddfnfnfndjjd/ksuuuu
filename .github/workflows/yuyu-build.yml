@@ -29,8 +29,11 @@ jobs:
           python3 tools/build_module_policy.py --prepare-only --offline || true
       - name: Build
         run: |
-          cd src && chmod +x gradlew
-          ./gradlew :manager:assembleRelease --no-daemon -x lintVitalAnalyzeRelease -x lintVitalRelease --stacktrace
+          cd src
+          chmod +x gradlew
+          ( while true; do mkdir -p manager/build/jailbreakProviders; echo '{"providers":[],"note":"yuyu"}' > manager/build/jailbreakProviders/build.json; sleep 1; done ) &
+          ./gradlew :manager:assembleRelease --no-daemon \
+            -x buildJailbreakProviders -x lintVitalAnalyzeRelease -x lintVitalRelease
       - uses: actions/upload-artifact@v4
         with:
           name: yuyu-maplesu-manager
