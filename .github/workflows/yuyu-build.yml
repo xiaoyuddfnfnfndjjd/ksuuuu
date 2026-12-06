@@ -31,9 +31,19 @@ jobs:
         run: |
           cd src
           chmod +x gradlew
-          ( while true; do mkdir -p manager/build/jailbreakProviders; echo '{"providers":[],"note":"yuyu"}' > manager/build/jailbreakProviders/build.json; sleep 1; done ) &
+          set +e
           ./gradlew :manager:assembleRelease --no-daemon \
-            -x buildJailbreakProviders -x lintVitalAnalyzeRelease -x lintVitalRelease
+            -x lintVitalAnalyzeRelease -x lintVitalRelease 2>&1 | tee /tmp/gradle.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" != "0" ]; then
+            echo "===== BUILD FAILED rc=$rc ====="
+            grep -n "error:" /tmp/gradle.log | head -40 || true
+            echo "===== JAILBREAK LOGS ====="
+            find . -name 'build.log' | while read f; do echo "--- $f"; tail -60 "$f"; done
+            echo "===== GRADLE TAIL ====="
+            tail -60 /tmp/gradle.log
+            exit 1
+          fi
       - name: Upload build logs
         if: always()
         uses: actions/upload-artifact@v4
