@@ -29,8 +29,13 @@ jobs:
           python3 scripts/sync-ultra-sdk-identity.py --check --manifest .build/manager-inputs/sdk/SDK-RELEASE.json --output .build/manager-inputs/sdk/SDK-IDENTITY.cmake || true
       - name: Build
         run: |
-          cd src && chmod +x gradlew
-          ./gradlew :manager:assembleRelease --no-daemon -x lintVitalAnalyzeRelease -x lintVitalRelease
+          cd src
+          mkdir -p manager/build/jailbreakProviders
+          echo '{"providers":[],"note":"yuyu"}' > manager/build/jailbreakProviders/build.json
+          chmod +x gradlew
+          ./gradlew :manager:assembleRelease --no-daemon \
+            -x buildJailbreakProviders -x packageJailbreakProviders \
+            -x lintVitalAnalyzeRelease -x lintVitalRelease
       - uses: actions/upload-artifact@v4
         with:
           name: yuyu-maplesu-manager
