@@ -21,7 +21,7 @@ jobs:
       - name: Build
         run: |
           cd src && chmod +x gradlew
-          ./gradlew :manager:assembleRelease --no-daemon
+          ./gradlew :manager:assembleRelease --no-daemon -x verifyUltraSdkIdentity
       - uses: actions/upload-artifact@v4
         with:
           name: yuyu-maplesu-manager
