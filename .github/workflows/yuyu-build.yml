@@ -23,6 +23,8 @@ jobs:
           cd src
           mkdir -p .build/manager-inputs/sdk manager/build/jailbreakProviders manager/src/main/assets/jailbreak
           echo '{"providers":[],"note":"yuyu build stub"}' > manager/build/jailbreakProviders/build.json
+          echo 'set(MAPLESU_SDK_IDENTITY "yuyu")' > .build/manager-inputs/sdk/SDK-IDENTITY.cmake
+          mkdir -p .build/bin && printf '#!/bin/sh\nexit 0\n' > .build/bin/maplesu-kernel-patch && chmod +x .build/bin/maplesu-kernel-patch
           chmod +x gradlew
           ./gradlew :manager:assembleRelease --no-daemon \
             -x verifyUltraSdkIdentity -x buildJailbreakProviders \
