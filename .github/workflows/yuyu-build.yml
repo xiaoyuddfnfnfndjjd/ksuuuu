@@ -21,9 +21,11 @@ jobs:
       - name: Restore official native inputs
         run: |
           cd src
-          mkdir -p .build/download
-          curl --fail --location "https://github.com/FengQiuFQ/MapleSU/releases/download/manager-inputs-5.2.1-r27/MapleSU-5.2.1-manager-inputs-r27.zip" -o .build/download/inputs.zip
-          python3 tools/restore_release_inputs.py --archive .build/download/inputs.zip
+          mkdir -p .build/download .build/manager-inputs
+          curl -fL "https://github.com/FengQiuFQ/MapleSU/releases/download/manager-inputs-5.2.1-r27/MapleSU-5.2.1-manager-inputs-r27.zip" -o .build/download/inputs.zip
+          ls -la .build/download/inputs.zip
+          python3 -c "import zipfile;z=zipfile.ZipFile('.build/download/inputs.zip');print(z.namelist()[:12]);z.extractall('.build/manager-inputs')"
+          ls .build/manager-inputs | head
           python3 scripts/sync-ultra-sdk-identity.py --check --manifest .build/manager-inputs/sdk/SDK-RELEASE.json --output .build/manager-inputs/sdk/SDK-IDENTITY.cmake || true
       - name: Build
         run: |
