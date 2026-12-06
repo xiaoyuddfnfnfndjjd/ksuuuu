@@ -20,7 +20,9 @@ jobs:
           cp maple_detect.apk src/manager/src/main/assets/builtin/maple_detect.apk
       - name: Build
         run: |
-          cd src && chmod +x gradlew
+          cd src
+          mkdir -p .build/manager-inputs/sdk
+          chmod +x gradlew
           ./gradlew :manager:assembleRelease --no-daemon -x verifyUltraSdkIdentity
       - uses: actions/upload-artifact@v4
         with:
