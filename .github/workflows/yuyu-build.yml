@@ -23,7 +23,7 @@ jobs:
           cd src
           mkdir -p .build/manager-inputs/sdk
           chmod +x gradlew
-          ./gradlew :manager:assembleRelease --no-daemon -x verifyUltraSdkIdentity
+          ./gradlew :manager:assembleRelease --no-daemon -x verifyUltraSdkIdentity -x buildJailbreakProviders
       - uses: actions/upload-artifact@v4
         with:
           name: yuyu-maplesu-manager
