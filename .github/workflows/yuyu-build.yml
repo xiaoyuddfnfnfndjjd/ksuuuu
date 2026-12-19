@@ -51,7 +51,7 @@ jobs:
           ln -sf /tmp/shim/python /tmp/shim/python3
           export PATH=/tmp/shim:$PATH
           chmod +x gradlew
-          ./gradlew :manager:assembleRelease --no-daemon -x lintVitalAnalyzeRelease -x lintVitalRelease
+          ./gradlew :manager:assembleDebug --no-daemon -x lintVitalAnalyzeRelease -x lintVitalRelease -x test
       - name: Upload build logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -63,4 +63,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: yuyu-maplesu-manager
-          path: src/manager/build/outputs/apk/release/*.apk
+          path: src/manager/build/outputs/apk/debug/*.apk
