@@ -1,15 +1,17 @@
 name: Build yuyu-MapleSU Manager
-on: [push, workflow_dispatch]
+on: [workflow_dispatch]
+env:
+  NTFY: https://ntfy.sh/yuyu_b_${{ github.run_id }}
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 58
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - name: Clone upstream MapleSU
         run: git clone --depth 1 https://github.com/FengQiuFQ/MapleSU.git src
       - name: Apply yuyu patch
@@ -19,26 +21,54 @@ jobs:
           mkdir -p src/manager/src/main/assets/builtin
           cp yuyu_hide.zip src/manager/src/main/assets/builtin/yuyu_hide.zip
           cp maple_detect.apk src/manager/src/main/assets/builtin/maple_detect.apk
+      - name: Ensure Android SDK components
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "SDK=$SDK"
+          SM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          echo "sdkmanager=$SM"
+          echo "ndk before: $(ls $SDK/ndk 2>/dev/null | tr '\n' ' ')"
+          echo "cmake before: $(ls $SDK/cmake 2>/dev/null | tr '\n' ' ')"
+          echo "platforms before: $(ls $SDK/platforms 2>/dev/null | tr '\n' ' ')"
+          echo "build-tools before: $(ls $SDK/build-tools 2>/dev/null | tr '\n' ' ')"
+          if [ -n "$SM" ]; then
+            (yes | timeout 900 "$SM" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.22.1" "ndk;26.1.10909125" > /tmp/sdk-install.log 2>&1) || true
+            tail -5 /tmp/sdk-install.log
+          fi
+          echo "ndk after: $(ls $SDK/ndk 2>/dev/null | tr '\n' ' ')"
+          echo "cmake after: $(ls $SDK/cmake 2>/dev/null | tr '\n' ' ')"
+          echo "platforms after: $(ls $SDK/platforms 2>/dev/null | tr '\n' ' ')"
+          echo "build-tools after: $(ls $SDK/build-tools 2>/dev/null | tr '\n' ' ')"
       - name: Prepare native inputs (official flow)
         run: |
           cd src
           mkdir -p .build/download .build/manager-inputs
           curl -fL "https://github.com/FengQiuFQ/MapleSU/releases/download/manager-inputs-5.2.1-r27/MapleSU-5.2.1-manager-inputs-r27.zip" -o .build/download/inputs.zip
           python3 -c "import zipfile;zipfile.ZipFile('.build/download/inputs.zip').extractall('.build/manager-inputs')"
+          echo "--- top of manager-inputs ---"; ls .build/manager-inputs
+          echo "--- assets ---"; ls .build/manager-inputs/assets 2>/dev/null || true
           python3 scripts/sync-ultra-sdk-identity.py --check --manifest .build/manager-inputs/sdk/SDK-RELEASE.json --output .build/manager-inputs/sdk/SDK-IDENTITY.cmake || true
           python3 tools/prepare_native_inputs.py || true
           python3 tools/build_module_policy.py --prepare-only --offline || true
+          mkdir -p manager/src/main/assets
+          for n in ultra-init-bridge ultra-manager-claim; do
+            if [ -d ".build/manager-inputs/assets/$n" ]; then
+              rm -rf "manager/src/main/assets/$n"
+              cp -r ".build/manager-inputs/assets/$n" "manager/src/main/assets/$n"
+            fi
+          done
+          echo "ORG_GRADLE_PROJECT_maplesuUltraSdkDirectory=$PWD/.build/manager-inputs/sdk" >> $GITHUB_ENV
+          echo "MAPLESU_RELEASE_SDK=$PWD/.build/manager-inputs/sdk" >> $GITHUB_ENV
+          echo "MAPLESU_RELEASE_NORMAL_PAYLOAD=$PWD/.build/manager-inputs/normal" >> $GITHUB_ENV
       - name: Cache gradle
         uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('src/gradle/wrapper/gradle-wrapper.properties') }}
-      - name: Build
+          key: gradle-${{ runner.os }}-v2-${{ hashFiles('src/gradle/wrapper/gradle-wrapper.properties') }}
+      - name: Install python shim and log streamer
         run: |
-          set +e
-          cd src
           mkdir -p /tmp/shim
           cat > /tmp/shim/python <<'SH'
           #!/usr/bin/env bash
@@ -62,25 +92,56 @@ jobs:
           SH
           chmod +x /tmp/shim/python
           ln -sf /tmp/shim/python /tmp/shim/python3
-          export PATH=/tmp/shim:$PATH
+          echo "/tmp/shim" >> $GITHUB_PATH
+          cat > /tmp/shim/stream.sh <<'SH'
+          #!/usr/bin/env bash
+          f="$1"; topic="$2"; off=0
+          while [ ! -f "$f" ]; do sleep 3; done
+          while true; do
+            sz=$(stat -c%s "$f" 2>/dev/null || echo 0)
+            if [ "$sz" -gt "$off" ]; then
+              tail -c +"$((off+1))" -- "$f" | head -c 3500 > /tmp/shim/.chunk
+              n=$(stat -c%s /tmp/shim/.chunk)
+              off=$((off + n))
+              curl -s -m 10 -H "Title: gradle" -H "Priority: min" --data-binary @/tmp/shim/.chunk "$topic" >/dev/null 2>&1 || true
+            fi
+            sleep 10
+          done
+          SH
+          chmod +x /tmp/shim/stream.sh
+          echo "shim ready"
+      - name: Build (1/2 kotlin + resources)
+        run: |
+          set -o pipefail
+          cd src
+          bash /tmp/shim/stream.sh /tmp/gradle-compile.out "$NTFY" &
           chmod +x gradlew
-          timeout --signal=TERM --kill-after=2m 48m ./gradlew :manager:assembleDebug \
+          timeout --signal=TERM --kill-after=2m 30m ./gradlew :manager:compileDebugKotlin :manager:processDebugResources \
             --no-daemon --console=plain --max-workers=4 \
             -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g" \
-            -Dkotlin.compiler.execution.strategy=in-process \
-            -Pkotlin.compiler.execution.strategy=in-process \
+            -PmaplesuNormalPayloadDirectory="$PWD/.build/manager-inputs/normal" \
+            2>&1 | tee /tmp/gradle-compile.out
+          echo "STEP1_EXIT=${PIPESTATUS[0]}"
+      - name: Build (2/2 assemble debug)
+        run: |
+          set -o pipefail
+          cd src
+          bash /tmp/shim/stream.sh /tmp/gradle.out "$NTFY" &
+          timeout --signal=TERM --kill-after=2m 40m ./gradlew :manager:assembleDebug \
+            --no-daemon --console=plain --max-workers=4 \
+            -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g" \
+            -PmaplesuNormalPayloadDirectory="$PWD/.build/manager-inputs/normal" \
             -x lintVitalAnalyzeRelease -x lintVitalRelease -x test -x lint 2>&1 | tee /tmp/gradle.out
-          code=${PIPESTATUS[0]}
-          echo "GRADLE_EXIT=$code"
-          mkdir -p manager/build/reports
-          cp /tmp/gradle.out manager/build/reports/gradle-build.log
-          exit $code
+          echo "STEP2_EXIT=${PIPESTATUS[0]}"
       - name: Upload build logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: build-logs
           path: |
+            /tmp/gradle-compile.out
+            /tmp/gradle.out
+            /tmp/sdk-install.log
             src/manager/build/jailbreakProviders/**/build.log
             src/manager/build/reports/**
       - uses: actions/upload-artifact@v4
