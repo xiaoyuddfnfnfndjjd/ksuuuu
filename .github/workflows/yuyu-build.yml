@@ -3,6 +3,7 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 58
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -27,6 +28,13 @@ jobs:
           python3 scripts/sync-ultra-sdk-identity.py --check --manifest .build/manager-inputs/sdk/SDK-RELEASE.json --output .build/manager-inputs/sdk/SDK-IDENTITY.cmake || true
           python3 tools/prepare_native_inputs.py || true
           python3 tools/build_module_policy.py --prepare-only --offline || true
+      - name: Cache gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('src/gradle/wrapper/gradle-wrapper.properties') }}
       - name: Build
         run: |
           cd src
@@ -51,7 +59,9 @@ jobs:
           ln -sf /tmp/shim/python /tmp/shim/python3
           export PATH=/tmp/shim:$PATH
           chmod +x gradlew
-          ./gradlew :manager:assembleDebug --no-daemon -x lintVitalAnalyzeRelease -x lintVitalRelease -x test
+          ./gradlew :manager:assembleDebug --no-daemon --console=plain \
+            --max-workers=4 -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g" \
+            -x lintVitalAnalyzeRelease -x lintVitalRelease -x test -x lint
       - name: Upload build logs
         if: always()
         uses: actions/upload-artifact@v4
