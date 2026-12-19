@@ -70,29 +70,36 @@ jobs:
       - name: Install python shim and log streamer
         run: |
           mkdir -p /tmp/shim
-          cat > /tmp/shim/python <<'SH'
+          REAL_PY=$(PATH=$(echo "$PATH" | tr ':' '\n' | grep -v '^/tmp/shim$' | paste -sd: -) command -v python3)
+          echo "REAL_PY=$REAL_PY"
+          cat > /tmp/shim/python <<SH
           #!/usr/bin/env bash
-          for a in "$@"; do
-            case "$a" in
-              *build.py)
-                mkdir -p manager/build/jailbreakProviders
-                echo '{"providers":[],"note":"yuyu-shim"}' > manager/build/jailbreakProviders/build.json
-                exit 0 ;;
-              *package.py)
-                mkdir -p manager/build/jailbreakProviders
-                [ -f manager/build/jailbreakProviders/build.json ] || echo '{"providers":[]}' > manager/build/jailbreakProviders/build.json
-                exit 0 ;;
+          REAL_PY="$REAL_PY"
+          if [ -n "\$YUYU_SHIM_ACTIVE" ]; then exec "\$REAL_PY" "\$@"; fi
+          export YUYU_SHIM_ACTIVE=1
+          echo "\$(date +%T) shim: \$*" >> /tmp/shim/calls.log
+          for a in "\$@"; do
+            case "\$a" in
               *sync-ultra-sdk-identity.py)
                 mkdir -p .build/manager-inputs/sdk
                 [ -f .build/manager-inputs/sdk/SDK-IDENTITY.cmake ] || echo 'set(MAPLESU_SDK_IDENTITY "yuyu")' > .build/manager-inputs/sdk/SDK-IDENTITY.cmake
                 exit 0 ;;
+              *jailbreak-providers/build.py|*/build.py)
+                mkdir -p manager/build/jailbreakProviders
+                echo '{"providers":[],"note":"yuyu-shim"}' > manager/build/jailbreakProviders/build.json
+                exit 0 ;;
+              *jailbreak-providers/package.py|*/package.py)
+                mkdir -p manager/build/jailbreakProviders
+                [ -f manager/build/jailbreakProviders/build.json ] || echo '{"providers":[]}' > manager/build/jailbreakProviders/build.json
+                exit 0 ;;
             esac
           done
-          exec python3 "$@"
+          exec "\$REAL_PY" "\$@"
           SH
           chmod +x /tmp/shim/python
           ln -sf /tmp/shim/python /tmp/shim/python3
           echo "/tmp/shim" >> $GITHUB_PATH
+          cat /tmp/shim/python
           cat > /tmp/shim/stream.sh <<'SH'
           #!/usr/bin/env bash
           f="$1"; topic="$2"; off=0
@@ -109,6 +116,16 @@ jobs:
           done
           SH
           chmod +x /tmp/shim/stream.sh
+          cat > /tmp/shim/ps.sh <<'SH'
+          #!/usr/bin/env bash
+          topic="$1"
+          while true; do
+            sleep 30
+            body=$( (date -u +%T; ps -eo etimes,pcpu,rss,comm,args --sort=-pcpu | head -14) 2>&1 | cut -c1-160 )
+            curl -s -m 10 -H "Title: ps" -H "Priority: min" --data-binary "$body" "$topic" >/dev/null 2>&1 || true
+          done
+          SH
+          chmod +x /tmp/shim/ps.sh
           echo "shim ready"
       - name: Build (1/2 kotlin + resources)
         run: |
@@ -127,6 +144,7 @@ jobs:
           set -o pipefail
           cd src
           bash /tmp/shim/stream.sh /tmp/gradle.out "$NTFY" &
+          bash /tmp/shim/ps.sh "$NTFY" &
           timeout --signal=TERM --kill-after=2m 40m ./gradlew :manager:assembleDebug \
             --no-daemon --console=plain --max-workers=4 \
             -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g" \
