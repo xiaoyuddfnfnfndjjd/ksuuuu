@@ -99,7 +99,7 @@ fun AppearanceIntroScreen(mode: UiMode, onSelect: (UiMode) -> Unit, onFinish: ()
                 onClick = onFinish,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
             ) {
-                androidx.compose.material3.Text("免刷入预览 · 直接进入管理器")
+                androidx.compose.material3.Text("直接进入管理器")
             }
             IntroText(stringResource(R.string.appearance_intro_later), mode, muted, 12)
         }
@@ -137,7 +137,7 @@ private fun AppearanceStyleChoice(style: UiMode, mode: UiMode, onSelect: (UiMode
             .heightIn(min = 58.dp).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IntroText(if (style == UiMode.Miuix) "Miuix" else "Material", mode, if (chosen) primary else text, 16, FontWeight.Medium, modifier = Modifier.weight(1f))
+        IntroText(if (style == UiMode.Miuix) "星火版式" else "赤印版式", mode, if (chosen) primary else text, 16, FontWeight.Medium, modifier = Modifier.weight(1f))
         if (chosen) {
             Spacer(Modifier.width(8.dp))
             androidx.compose.material3.Icon(Icons.Outlined.CheckCircle, null, tint = primary, modifier = Modifier.size(20.dp))
@@ -178,7 +178,7 @@ private fun BoxScope.AppearancePhonePreview(mode: UiMode, primary: Color, surfac
                         IntroText(stringResource(R.string.appearance_intro_preview_ready), mode, if (miuix && comic) Color.White else text, 16, FontWeight.Medium)
                         IntroText(stringResource(R.string.appearance_intro_preview_detail), mode, if (miuix && comic) Color.White else muted, 12)
                     }
-                    if (miuix) IntroText("LKM", mode, if (comic) Color.White else text, 12)
+                    if (miuix) IntroText("内核", mode, if (comic) Color.White else text, 12)
                 }
             }
             Column(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(if (miuix) 20.dp else 12.dp)).background(surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {

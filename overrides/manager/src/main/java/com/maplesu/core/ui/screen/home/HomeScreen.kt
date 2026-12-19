@@ -128,7 +128,7 @@ fun HomePager(
         hiddenConfirming = hiddenConfirming,
     )
     val aboutShowsModes = !suppressEntries && !hidesModeInfo(brandFacts)
-    val ultraVisible = shouldShowUltraBrand(brandFacts)
+    val ultraVisible = false // yuyu: 去除 Ultra 紫标与绿色品牌卡，统一赤色
     // 主卡与顶部字样复用同一个结果；不修改原检测，也不把安装事实当成 root 能力。
     val statusState = remember(displayState, ultraVisible) {
         displayState.copy(ultraBrandVisible = ultraVisible)

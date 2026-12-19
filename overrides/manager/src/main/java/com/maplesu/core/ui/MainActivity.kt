@@ -886,7 +886,7 @@ fun MainScreen(
     val homeUiState by homeViewModel.uiState.collectAsStateWithLifecycle()
     val homeEntryFacts by homeViewModel.entryFacts.collectAsStateWithLifecycle()
     val sdkUpgradeObservation by UltraSdkUpgradeRequirement.state.collectAsStateWithLifecycle()
-    val homeOnly = MainNavigationPolicy.isHomeOnly(
+    val computedHomeOnly = MainNavigationPolicy.isHomeOnly(
         hasInstalledVersion = homeUiState.showInstalledStatus,
         liteInstalled = homeUiState.liteInstalled,
         isGkiKernel = homeUiState.kernelVersion.isGKI(),
@@ -895,6 +895,7 @@ fun MainScreen(
         hiddenConfirming = homeUiState.hiddenConfirming || homeEntryFacts.hidden.confirming,
         sdkUpgradeRequired = sdkUpgradeObservation != null && UltraSdkUpgradeRequirement.current() != null,
     )
+    val homeOnly = if (com.maplesu.core.ui.screen.yuyu.YuyuDemo.FORCE_INSTALLED) false else computedHomeOnly
     val pageCount = if (homeOnly) 1 else MainPagerConfig.PAGE_COUNT
     val pagerState = rememberPagerState(
         initialPage = MainNavigationPolicy.resolvePage(initialPage, homeOnly),

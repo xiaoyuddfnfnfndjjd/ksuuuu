@@ -62,6 +62,10 @@ fun YuyuHomeDeck(systemInfo: SystemInfo, modifier: Modifier = Modifier) {
             Spacer(Modifier.width(6.dp))
             Text("yuyu 设备档案", color = gold, fontSize = 16.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
             Spacer(Modifier.weight(1f))
+            if (YuyuDemo.FORCE_INSTALLED) {
+                Text("演示模式 · 仅 UI 预览", color = Color(0xFFFF8A80), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(6.dp))
+            }
             Text("yuyu 主控 · 设备信息", color = cream.copy(alpha = 0.55f), fontSize = 10.sp)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

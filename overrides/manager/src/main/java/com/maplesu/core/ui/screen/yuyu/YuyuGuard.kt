@@ -7,6 +7,15 @@ object YuyuGuard {
     data class Item(val name: String, val ok: Boolean, val weight: Int, val detail: String)
 
     fun check(): Pair<Int, List<Item>> {
+        if (YuyuDemo.FORCE_INSTALLED) return 100 to listOf(
+            Item("Root 权限", true, 25, "uid=0（演示数据）"),
+            Item("主模块 yuyu_hide", true, 20, "已安装并启用（演示数据）"),
+            Item("检测器就绪", true, 10, "已安装（演示数据）"),
+            Item("SELinux 强制模式", true, 15, "Enforcing（演示数据）"),
+            Item("隐藏脚本就绪", true, 10, "就绪（演示数据）"),
+            Item("清理脚本就绪", true, 5, "就绪（演示数据）"),
+            Item("WebUI 面板", true, 10, "就绪（演示数据）"),
+        )
         val modDir = YuyuBuiltin.moduleDir
         val items = ArrayList<Item>()
 

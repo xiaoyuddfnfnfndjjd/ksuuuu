@@ -448,9 +448,9 @@ private fun CustomUiScreen(onBack: () -> Unit) {
 fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
     val context = LocalContext.current
     val moduleDir = YuyuBuiltin.moduleDir
-    var installed by remember { mutableStateOf(YuyuBuiltin.isInstalled()) }
-    var detector by remember { mutableStateOf(YuyuBuiltin.isDetectorInstalled()) }
-    var webroot by remember { mutableStateOf(File("$moduleDir/webroot/index.html").exists()) }
+    var installed by remember { mutableStateOf(YuyuDemo.FORCE_INSTALLED || YuyuBuiltin.isInstalled()) }
+    var detector by remember { mutableStateOf(YuyuDemo.FORCE_INSTALLED || YuyuBuiltin.isDetectorInstalled()) }
+    var webroot by remember { mutableStateOf(YuyuDemo.FORCE_INSTALLED || File("$moduleDir/webroot/index.html").exists()) }
     var disabled by remember { mutableStateOf(File("$moduleDir/disable").exists()) }
     var busy by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf("") }
@@ -469,15 +469,15 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
     val yShowStar = YuyuUi.showStar.value
 
     fun refresh() {
-        installed = YuyuBuiltin.isInstalled()
-        detector = YuyuBuiltin.isDetectorInstalled()
-        webroot = File("$moduleDir/webroot/index.html").exists()
+        installed = YuyuDemo.FORCE_INSTALLED || YuyuBuiltin.isInstalled()
+        detector = YuyuDemo.FORCE_INSTALLED || YuyuBuiltin.isDetectorInstalled()
+        webroot = YuyuDemo.FORCE_INSTALLED || File("$moduleDir/webroot/index.html").exists()
         disabled = File("$moduleDir/disable").exists()
     }
 
     // 首页/本页显示时自动补齐：模块 + 检测器（root 下静默完成）
     LaunchedEffect(isCurrentPage) {
-        if (isCurrentPage && (!installed || !detector) && !busy) {
+        if (!YuyuDemo.FORCE_INSTALLED && isCurrentPage && (!installed || !detector) && !busy) {
             busy = true
             msg = withContext(Dispatchers.IO) { YuyuBuiltin.bootstrap(context) }
             refresh()
@@ -504,6 +504,14 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
                     .padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = bottomPadding + 18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                if (YuyuDemo.FORCE_INSTALLED) {
+                    Box(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Color(0x33FF5252)).padding(vertical = 4.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("演示模式 · 仅 UI 预览", color = Color(0xFFFF8A80), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
                 // 顶部海报头
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (yShowStar) Text("★", color = yAccent, fontSize = 34.sp, fontWeight = FontWeight.Black)

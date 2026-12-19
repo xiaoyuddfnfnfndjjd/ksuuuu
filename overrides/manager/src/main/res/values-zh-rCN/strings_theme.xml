@@ -31,7 +31,7 @@
     <string name="theme_reset">恢复默认主题</string>
     <string name="theme_reset_summary">保留界面风格与业务设置</string>
     <string name="theme_busy">正在处理主题…</string>
-    <string name="theme_reset_message">恢复后，当前配色、字体、首页排版、壁纸、图标、音乐和动效等外观设置将丢失。MIUIX / Material 设计语言、工作模式和已下载主题将保留。</string>
+    <string name="theme_reset_message">恢复后，当前配色、字体、首页排版、壁纸、图标、音乐和动效等外观设置将丢失。版式风格 设计语言、工作模式和已下载主题将保留。</string>
     <string name="theme_surface_title">卡片背景</string>
     <string name="theme_remove_background">移除背景图片</string>
     <string name="theme_pick_image">选择图片</string>
@@ -103,7 +103,7 @@
     <string name="theme_reset_done">已恢复默认主题</string>
     <string name="theme_applying">应用中…</string>
     <string name="theme_apply">应用</string>
-    <string name="theme_import_scope">保留当前首页排版和 MIUIX / Material 风格。主题只影响外观，不修改工作模式、权限或模块。</string>
+    <string name="theme_import_scope">保留当前首页排版和 版式风格 风格。主题只影响外观，不修改工作模式、权限或模块。</string>
     <string name="theme_import_ready">主题已解析；请确认后应用。</string>
     <string name="theme_compatibility">兼容提示</string>
     <string name="theme_exported">主题包已导出</string>
@@ -172,7 +172,7 @@
     <string name="theme_home_large">大卡片</string>
     <string name="theme_home_small">小卡片</string>
     <string name="theme_home_three">三卡片 · FinaSU</string>
-    <string name="theme_home_layout_scope">首页排版与 MIUIX / Material 均由你选择，导入主题会保留这两项。主题资源适配上方卡片，下方管理器信息沿用 yuyu 设计。恢复默认主题会还原首页排版。</string>
+    <string name="theme_home_layout_scope">首页排版与 版式风格 均由你选择，导入主题会保留这两项。主题资源适配上方卡片，下方管理器信息沿用 yuyu 设计。恢复默认主题会还原首页排版。</string>
     <string name="theme_catalog_source">主题源</string>
     <string name="theme_catalog_custom">自定义源</string>
     <string name="theme_catalog_url">主题索引地址</string>
@@ -182,8 +182,8 @@
     <string name="theme_catalog_fina_summary">浏览 FinaSU 主题商店，支持的卡面资源会适配 yuyu 的首页排版。</string>
     <string name="theme_reset_question">是否恢复为默认主题？</string>
     <string name="theme_reset_confirm">恢复默认</string>
-    <string name="theme_reset_comic">启用 yuyu Comic 预设</string>
-    <string name="theme_reset_comic_summary">勾选恢复 Comic 初始外观；未勾选恢复普通初始外观。</string>
+    <string name="theme_reset_comic">启用 yuyu 海报 预设</string>
+    <string name="theme_reset_comic_summary">勾选恢复 海报 初始外观；未勾选恢复普通初始外观。</string>
     <string name="theme_section_theme">主题</string>
     <string name="theme_section_design">设计与配色</string>
     <string name="theme_section_home">首页与内容</string>

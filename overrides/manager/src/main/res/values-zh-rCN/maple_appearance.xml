@@ -2,8 +2,8 @@
 <resources>
     <string name="appearance_intro_title">选择你的 yuyu</string>
     <string name="appearance_intro_subtitle">两种风格，同样得心应手。</string>
-    <string name="appearance_intro_miuix">Miuix · 温润的层次与悬浮导航，伴随红星轻轻飘落。</string>
-    <string name="appearance_intro_material">Material · 简洁的布局与清晰的层次，让操作回归直觉。</string>
+    <string name="appearance_intro_miuix">星火版式 · 深红底与金色点缀，伴随红星轻轻飘落。</string>
+    <string name="appearance_intro_material">赤印版式 · 简洁的布局与清晰的层次，操作更直接。</string>
     <string name="appearance_intro_start">开始使用</string>
     <string name="appearance_intro_later">稍后也可在「设置 · 外观」中调整。</string>
     <string name="appearance_intro_preview_ready">自在掌控</string>
