@@ -100,7 +100,7 @@ object ThemeController {
         val suki = theme.has("sukisu.original")
         val rawKeyColor = if (suki) theme.optInt("finasu_keyColor", 0xFFB01515.toInt()) else 0xFFB01515.toInt()
         // yuyu: 固定红色主色
-        val keyColor = 0xFFB01515.toInt()
+        val keyColor = repo.keyColor.takeIf { it != 0 } ?: 0xFFB01515.toInt()
         val paletteStyleStr = if (suki) theme.optString("colorStyle", "TONAL_SPOT").lowercase().split('_').joinToString("") { it.replaceFirstChar(Char::uppercase) } else repo.colorStyle
         val paletteStyle = try {
             PaletteStyle.valueOf(paletteStyleStr)

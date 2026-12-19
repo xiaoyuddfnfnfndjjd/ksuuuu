@@ -301,6 +301,11 @@ class MainActivity : ComponentActivity() {
             val remoteNotice by t3.notice.collectAsStateWithLifecycle()
             val operationErrors by com.maplesu.core.ui.component.OperationErrors.pending.collectAsStateWithLifecycle()
             LaunchedEffect(Unit) {
+                withContext(Dispatchers.IO) {
+                    com.maplesu.core.ui.screen.yuyu.YuyuNotice.refresh(this@MainActivity.applicationContext)
+                }
+            }
+            LaunchedEffect(Unit) {
                 repeat(2) { withFrameNanos { } }
                 dev.maplesu.manager.workmode.boot.ModeBootstrap.onManagerFirstFrame(this@MainActivity)
             }
@@ -420,6 +425,7 @@ class MainActivity : ComponentActivity() {
                         homeViewModel.refreshAfterManagerRestore()
                         viewModel.refreshFullFeatured()
                     })
+                    com.maplesu.core.ui.screen.yuyu.YuyuNoticePopup()
                     com.maplesu.core.ui.component.T3AnnouncementPopup(
                         content = remoteNotice,
                         eligible = false,
