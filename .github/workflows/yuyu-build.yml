@@ -40,6 +40,14 @@ jobs:
           echo "cmake after: $(ls $SDK/cmake 2>/dev/null | tr '\n' ' ')"
           echo "platforms after: $(ls $SDK/platforms 2>/dev/null | tr '\n' ' ')"
           echo "build-tools after: $(ls $SDK/build-tools 2>/dev/null | tr '\n' ' ')"
+      - name: Ensure Rust targets
+        run: |
+          which cargo || true
+          cargo --version || true
+          rustc --version || true
+          rustup --version || true
+          rustup target add aarch64-linux-android 2>&1 | tail -3 || true
+          rustup target list --installed
       - name: Prepare native inputs (official flow)
         run: |
           cd src
