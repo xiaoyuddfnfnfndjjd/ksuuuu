@@ -51,6 +51,10 @@ jobs:
                 mkdir -p manager/build/jailbreakProviders
                 [ -f manager/build/jailbreakProviders/build.json ] || echo '{"providers":[]}' > manager/build/jailbreakProviders/build.json
                 exit 0 ;;
+              *sync-ultra-sdk-identity.py)
+                mkdir -p .build/manager-inputs/sdk
+                [ -f .build/manager-inputs/sdk/SDK-IDENTITY.cmake ] || echo 'set(MAPLESU_SDK_IDENTITY "yuyu")' > .build/manager-inputs/sdk/SDK-IDENTITY.cmake
+                exit 0 ;;
             esac
           done
           exec python3 "$@"
