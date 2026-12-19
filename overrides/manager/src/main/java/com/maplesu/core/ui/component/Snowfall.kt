@@ -55,24 +55,29 @@ fun SnowfallOverlay(
     tiltEnabled: Boolean = true,
     gravityMode: Int = 0,
 ) {
+    val yuyuTuneReady = com.maplesu.core.ui.screen.yuyu.YuyuTune.loaded.value
+    val yuyuCount = if (yuyuTuneReady) com.maplesu.core.ui.screen.yuyu.YuyuTune.starCount.value else flakeCount
+    val yuyuSize = if (yuyuTuneReady) com.maplesu.core.ui.screen.yuyu.YuyuTune.starSize.value else sizeScale
+    val yuyuSpeed = if (yuyuTuneReady) com.maplesu.core.ui.screen.yuyu.YuyuTune.starSpeed.value else speedScale
+    val yuyuTilt = if (yuyuTuneReady) com.maplesu.core.ui.screen.yuyu.YuyuTune.starTilt.value else tiltEnabled
     val sprites by produceState<List<ImageBitmap>>(emptyList()) {
         value = withContext(Dispatchers.Default) { makeMapleLeafSprites() }
     }
     if (sprites.isEmpty()) return
-    val flakes = remember(flakeCount) { makeFlakes(flakeCount, sprites.size) }
+    val flakes = remember(yuyuCount) { makeFlakes(yuyuCount, sprites.size) }
     val depths = remember(flakes) { FloatArray(flakes.size) { flakes[it].depth } }
 
     val field = rememberGravityField(
         depths = depths,
-        speedScale = speedScale,
-        tiltEnabled = tiltEnabled,
+        speedScale = yuyuSpeed,
+        tiltEnabled = yuyuTilt,
         gravityMode = gravityMode,
         baseAccel = 230f,
         dragForFar = 6f,
         dragForNear = 3f,
     )
 
-    val sizeScaleState = rememberUpdatedState(sizeScale)
+    val sizeScaleState = rememberUpdatedState(yuyuSize)
 
     Canvas(modifier = modifier.fillMaxSize()) {
         field.w = size.width

@@ -225,7 +225,7 @@ fun HomePagerMaterial(
                 onClick = onOpenWorkMode,
                 modifier = Modifier.fillMaxWidth(),
             )
-            InfoCard(systemInfo = state.systemInfo)
+            com.maplesu.core.ui.screen.yuyu.YuyuHomeDeck(systemInfo = state.systemInfo, modifier = Modifier.fillMaxWidth())
             About7kCard(showModes = aboutShowsModes)
         }
         }

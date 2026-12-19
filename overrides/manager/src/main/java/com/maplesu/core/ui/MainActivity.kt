@@ -303,6 +303,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 withContext(Dispatchers.IO) {
                     com.maplesu.core.ui.screen.yuyu.YuyuNotice.refresh(this@MainActivity.applicationContext)
+                    com.maplesu.core.ui.screen.yuyu.YuyuTune.load(this@MainActivity.applicationContext)
                 }
             }
             LaunchedEffect(Unit) {

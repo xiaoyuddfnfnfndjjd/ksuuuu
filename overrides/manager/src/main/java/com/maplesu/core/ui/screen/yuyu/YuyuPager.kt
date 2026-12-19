@@ -460,6 +460,7 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
     var showGlobalUi by remember { mutableStateOf(false) }
     var showMusic by remember { mutableStateOf(false) }
     var showNoticeCfg by remember { mutableStateOf(false) }
+    var showLab by remember { mutableStateOf(false) }
     val solutions = remember { loadSolutions(context) }
     LaunchedEffect(Unit) { YuyuUi.load(context) }
     val yTop = YuyuUi.gradTop.value
@@ -495,6 +496,7 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
             showMusic -> YuyuMusicScreen(onBack = { showMusic = false })
             showCustom -> CustomUiScreen(onBack = { showCustom = false })
             showDeclare -> DeclarationScreen(onBack = { showDeclare = false })
+            showLab -> YuyuLabScreen(onBack = { showLab = false })
             else -> Column(
                 Modifier
                     .fillMaxSize()
@@ -636,10 +638,10 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
                         modifier = Modifier.weight(1f)
                     ) { showCustom = true }
                     PosterButton(
-                        text = "返回管理器",
+                        text = "外观工坊",
                         enabled = true,
                         modifier = Modifier.weight(1f)
-                    ) { msg = "当前页面即管理器界面" }
+                    ) { showLab = true }
                 }
 
                 // 环境守护评分

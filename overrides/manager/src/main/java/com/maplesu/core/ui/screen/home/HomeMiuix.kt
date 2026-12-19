@@ -300,10 +300,9 @@ fun HomePagerMiuix(
                             modifier = sideInset,
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                        InfoCard(
+                        com.maplesu.core.ui.screen.yuyu.YuyuHomeDeck(
                             systemInfo = state.systemInfo,
                             modifier = Modifier.fillMaxWidth(),
-                            flat = flatHome,
                         )
                         About7kCard(showModes = aboutShowsModes, modifier = Modifier.fillMaxWidth(), flat = flatHome)
                         }
