@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ui_d_appearance_title">界面与外观</string>
-    <string name="ui_d_appearance_summary">界面风格 · 主题 · 图片 · 枫叶飘落 · 壁纸</string>
+    <string name="ui_d_appearance_summary">界面风格 · 主题 · 图片 · 红星飘落 · 壁纸</string>
     <string name="ui_d_back">返回</string>
     <string name="ui_d_custom_images">自定义界面图片</string>
     <string name="ui_d_custom_images_summary">状态卡图片 · 导航图标 · 图片裁切</string>
     <string name="ui_d_effects_title">特效与壁纸</string>
-    <string name="ui_d_effects_summary">开屏公告 · 枫叶飘落 · 壁纸与界面透明</string>
-    <string name="ui_d_fall_title">枫叶飘落</string>
-    <string name="ui_d_fall_summary">让枫叶轻轻飘落，可随时关闭</string>
-    <string name="ui_d_fall_size">枫叶大小</string>
+    <string name="ui_d_effects_summary">开屏公告 · 红星飘落 · 壁纸与界面透明</string>
+    <string name="ui_d_fall_title">红星飘落</string>
+    <string name="ui_d_fall_summary">让红星轻轻飘落，可随时关闭</string>
+    <string name="ui_d_fall_size">红星大小</string>
     <string name="ui_d_fall_speed">飘落速度</string>
     <string name="ui_d_scale_now">当前 %1$s 倍，向右调大</string>
     <string name="ui_d_speed_now">当前 %1$s 倍，向右加快</string>
@@ -18,7 +18,7 @@
     <string name="ui_d_troll_size">图标大小</string>
     <string name="ui_d_troll_speed">图标速度</string>
     <string name="ui_d_gravity_title">重力感应</string>
-    <string name="ui_d_gravity_summary">倾斜手机时，枫叶和图标随之飘动</string>
+    <string name="ui_d_gravity_summary">倾斜手机时，红星和图标随之飘动</string>
     <string name="ui_d_gravity_calibrate">重力方向校准</string>
     <string name="ui_d_gravity_calibrate_summary">方向不一致时可在这里调整</string>
     <string name="ui_d_translucent">界面透明</string>

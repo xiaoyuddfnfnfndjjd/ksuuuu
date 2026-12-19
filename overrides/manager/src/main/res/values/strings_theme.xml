@@ -152,7 +152,7 @@
     <string name="theme_appearance_font_summary">App, system and custom fonts</string>
     <string name="theme_appearance_store_summary">Set up yuyu themes</string>
     <string name="theme_appearance_layout_summary">Large, small and three-card arrangements</string>
-    <string name="theme_font_preview">Font preview · yuyu\n枫叶随风，设置随你。\nABCDEFGHIJKLMNOPQRSTUVWXYZ\n0123456789</string>
+    <string name="theme_font_preview">Font preview · yuyu\n红星随风，设置随你。\nABCDEFGHIJKLMNOPQRSTUVWXYZ\n0123456789</string>
     <string name="theme_download_mode_message">In-app: save the download in My themes, then confirm to apply.\nBrowser: download in your browser, then open the .fpt or .sukisu file to import it. SukiSU store downloads use in-app authentication in either mode.</string>
     <string name="theme_remove_named_background">Remove %1$s background</string>
     <string name="theme_layout_background">%1$s · Background</string>
