@@ -36,11 +36,11 @@ fun YuyuInstallHeader() {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("★", color = Color(0xFFFFD54F), fontSize = 20.sp, fontWeight = FontWeight.Black)
             Spacer(Modifier.width(8.dp))
-            Text("阿良守护引擎 · 镜像工坊", color = Color(0xFFFFF3E0), fontSize = 16.sp, fontWeight = FontWeight.Black)
+            Text("镜像修补与刷入", color = Color(0xFFFFF3E0), fontSize = 16.sp, fontWeight = FontWeight.Black)
         }
-        Text("修补即正义 · 刷入即新生", color = Color(0xFFFFD54F), fontSize = 12.sp)
+        Text("支持自定义镜像修补与分区刷入", color = Color(0xFFFFD54F), fontSize = 12.sp)
         Text(
-            "修补产物统一以「阿良-patched-」前缀命名",
+            "修补产物将以「阿良-patched-」前缀命名",
             color = Color(0xFFFFF3E0).copy(alpha = 0.75f),
             fontSize = 11.sp,
         )
@@ -66,7 +66,7 @@ fun YuyuBrandBanner(modifier: Modifier = Modifier, soft: Boolean = true) {
         Spacer(Modifier.width(14.dp))
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                "yuyu 公告",
+                "公告",
                 color = Color(0xFFFFF3E0),
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Black,
@@ -75,7 +75,7 @@ fun YuyuBrandBanner(modifier: Modifier = Modifier, soft: Boolean = true) {
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                "阿良出品 · 官方通知",
+                "yuyu 主控 · 官方公告",
                 color = Color(0xFFFFD54F),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,

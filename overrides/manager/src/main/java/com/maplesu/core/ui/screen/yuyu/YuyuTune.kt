@@ -95,7 +95,7 @@ fun YuyuLabScreen(onBack: () -> Unit) {
             Spacer(Modifier.width(12.dp))
             Text("外观工坊", color = LAB_GOLD, fontSize = 22.sp, fontWeight = FontWeight.Black)
         }
-        Text("红星飘落 · 实时调节（全局页面生效，立即保存）", color = LAB_CREAM.copy(alpha = 0.75f), fontSize = 12.sp)
+        Text("红星飘落效果设置（全局生效，自动保存）", color = LAB_CREAM.copy(alpha = 0.75f), fontSize = 12.sp)
 
         Column(
             Modifier
@@ -165,7 +165,7 @@ fun YuyuLabScreen(onBack: () -> Unit) {
             LabButton("恢复默认", Modifier.weight(1f)) { YuyuTune.reset(context) }
         }
         Text(
-            "提示：主模块页的配色/星标在「自定义外观」调，整个管理器的主题色/明暗/皮肤在「全局 UI 管理」调。",
+            "说明：主模块页的配色/星标在「自定义外观」调，整个管理器的主题色/明暗/皮肤在「全局 UI 管理」调。",
             color = LAB_CREAM.copy(alpha = 0.6f),
             fontSize = 11.sp,
             lineHeight = 16.sp,

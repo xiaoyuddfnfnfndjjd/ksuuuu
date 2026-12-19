@@ -159,7 +159,7 @@ private fun DeclarationScreen(onBack: () -> Unit) {
             Text("关于本项目", color = GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text(
                 "本软件由 阿良 基于开源项目 MapleSU（作者 MapleAutumn，仓库 FengQiuFQ/MapleSU）二次修改与定制：" +
-                    "重新设计了界面风格，内置了 yuyu守护引擎 主模块与检测器，补充了开机自动部署、环境守护评分、终端管理器与检测对抗速查等功能。",
+                    "重新设计了界面风格，内置了 yuyu守护引擎 主模块与检测器，补充了开机自动部署、环境守护评分、终端管理器与环境检测速查等功能。",
                 color = CREAM, fontSize = 13.sp, lineHeight = 20.sp
             )
             Text(
@@ -170,7 +170,7 @@ private fun DeclarationScreen(onBack: () -> Unit) {
             Text("修改者与维护", color = GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text(
                 "作者圈名：阿良｜TG 频道：@yuyuxm66\n" +
-                    "二次修改范围：界面风格与品牌、主模块页、内置模块与检测器打包、开机自动部署逻辑、环境守护评分、终端管理器、云端公告与检测对抗速查资料。",
+                    "二次修改范围：界面风格与品牌、主模块页、内置模块与检测器打包、开机自动部署逻辑、环境守护评分、终端管理器、云端公告与环境检测速查资料。",
                 color = CREAM, fontSize = 13.sp, lineHeight = 20.sp
             )
             Text("使用声明", color = GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold)
@@ -183,7 +183,7 @@ private fun DeclarationScreen(onBack: () -> Unit) {
             )
         }
         Text(
-            "吃水不忘挖井人 · 感谢每一位开源贡献者",
+            "感谢所有开源贡献者",
             color = GOLD.copy(alpha = 0.85f),
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
@@ -333,7 +333,7 @@ private fun GlobalUiScreen(onBack: () -> Unit) {
                 currentSkin = "miuix"
             }
         }
-        Text("作者圈名：阿良 · 主题即改即存，重启仍保留", color = CREAM.copy(alpha = 0.6f), fontSize = 11.sp)
+        Text("主题设置将自动保存并立即生效", color = CREAM.copy(alpha = 0.6f), fontSize = 11.sp)
     }
 }
 
@@ -528,7 +528,7 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
                             .background(CREAM)
                             .padding(horizontal = 10.dp, vertical = 2.dp)
                     ) {
-                        Text("阿良出品 · 为人民服务", color = RED_MAIN, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                        Text("yuyu 主控 · 环境与模块管理", color = RED_MAIN, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                     }
                 }
 
@@ -685,7 +685,7 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
                                 busy = false
                             }
                         }
-                        PosterButton(text = "一键过环境", enabled = !busy, modifier = Modifier.weight(1f)) {
+                        PosterButton(text = "一键优化环境", enabled = !busy, modifier = Modifier.weight(1f)) {
                             busy = true
                             BusyRunner.run {
                                 termOut = YuyuGuard.harden()
@@ -735,7 +735,7 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
                 }
 
                 // 修复方案
-                Text("检测对抗速查 · ${solutions.size} 条", color = GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("环境检测速查 · ${solutions.size} 条", color = GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 val grouped = remember(solutions) { solutions.groupBy { groupOf(it.title) } }
                 for ((group, items) in grouped.entries.sortedByDescending { it.value.size }) {
                     val expanded = openGroup == group

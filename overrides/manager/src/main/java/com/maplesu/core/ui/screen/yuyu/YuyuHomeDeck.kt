@@ -62,7 +62,7 @@ fun YuyuHomeDeck(systemInfo: SystemInfo, modifier: Modifier = Modifier) {
             Spacer(Modifier.width(6.dp))
             Text("yuyu 设备档案", color = gold, fontSize = 16.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
             Spacer(Modifier.weight(1f))
-            Text("阿良 · 守护引擎", color = cream.copy(alpha = 0.55f), fontSize = 10.sp)
+            Text("yuyu 主控 · 设备信息", color = cream.copy(alpha = 0.55f), fontSize = 10.sp)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DeckCell("管理器版本", systemInfo.managerVersion, Modifier.weight(1f), gold, cream)
