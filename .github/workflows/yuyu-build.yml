@@ -13,14 +13,21 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Clone upstream MapleSU
-        run: git clone --depth 1 https://github.com/FengQiuFQ/MapleSU.git src
+        run: |
+          git clone --depth 1 https://github.com/FengQiuFQ/MapleSU.git src
+          cd src
+          git fetch --depth 1 origin 3c5486f3e6b9dfb70e168de32ca1a507874962a7 && git checkout -q FETCH_HEAD || echo PIN_FAIL_STAY_HEAD
+          git rev-parse HEAD
       - name: Apply yuyu patch
-        run: cd src && git apply --binary ../yuyu_code.patch
+        run: |
+          cd src
+          git apply --binary ../yuyu_code.patch && echo PATCH_OK
       - name: Inject builtin assets
         run: |
           mkdir -p src/manager/src/main/assets/builtin
           cp yuyu_hide.zip src/manager/src/main/assets/builtin/yuyu_hide.zip
           cp maple_detect.apk src/manager/src/main/assets/builtin/maple_detect.apk
+          cp yuyu_solutions.json src/manager/src/main/assets/builtin/yuyu_solutions.json
       - name: Ensure Android SDK components
         run: |
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
