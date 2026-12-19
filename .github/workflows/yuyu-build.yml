@@ -32,9 +32,10 @@ jobs:
           echo "platforms before: $(ls $SDK/platforms 2>/dev/null | tr '\n' ' ')"
           echo "build-tools before: $(ls $SDK/build-tools 2>/dev/null | tr '\n' ' ')"
           if [ -n "$SM" ]; then
-            (yes | timeout 900 "$SM" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.22.1" "ndk;26.1.10909125" > /tmp/sdk-install.log 2>&1) || true
+            (yes | timeout 1500 "$SM" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.22.1" "ndk;26.1.10909125" "ndk;28.2.13676358" > /tmp/sdk-install.log 2>&1) || true
             tail -5 /tmp/sdk-install.log
           fi
+          echo "ndk listing:"; ls $SDK/ndk
           echo "ndk after: $(ls $SDK/ndk 2>/dev/null | tr '\n' ' ')"
           echo "cmake after: $(ls $SDK/cmake 2>/dev/null | tr '\n' ' ')"
           echo "platforms after: $(ls $SDK/platforms 2>/dev/null | tr '\n' ' ')"
