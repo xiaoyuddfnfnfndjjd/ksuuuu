@@ -1,156 +1,63 @@
-import os, re, zipfile, shutil, subprocess
+package com.maplesu.core.ui.screen.yuyu
 
-WS = '/storage/emulated/0/MelonCode/1 (2)/dsh_migration/workspace'
-MS = WS + '/MapleSU'
-MAIN = MS + '/manager/src/main'
+import java.io.File
 
-# ---------- 1. YuyuPager: insert guard score + terminal ----------
-p = MAIN + '/java/com/maplesu/core/ui/screen/yuyu/YuyuPager.kt'
-s = open(p, encoding='utf-8').read()
-s = s.replace('yuyu 主控', 'yuyu 守护引擎')
-anchor = '            // 修复方案'
-if 'YuyuGuard' not in s and anchor in s:
-    block = '''            var score by remember { mutableStateOf(-1) }
-            var guardItems by remember { mutableStateOf(listOf<YuyuGuard.Item>()) }
-            var termCmd by remember { mutableStateOf("") }
-            var termOut by remember { mutableStateOf("") }
+/** yuyu 守护引擎：环境自检打分 + 一键过环境 + 终端命令 */
+object YuyuGuard {
+    data class Item(val name: String, val ok: Boolean, val weight: Int, val detail: String)
 
-            // 环境守护评分
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0x33000000))
-                    .border(1.dp, GOLD.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("环境守护评分", color = GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    Text(if (score < 0) "未检测" else "$score / 100", color = GOLD, fontSize = 18.sp, fontWeight = FontWeight.Black)
-                }
-                if (score >= 0) {
-                    Text(YuyuGuard.grade(score), color = CREAM, fontSize = 12.sp)
-                    for (gi in guardItems) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(if (gi.ok) "OK" else "XX", color = if (gi.ok) Color(0xFF7CFC00) else Color(0xFFFF5252), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.width(6.dp))
-                            Text(gi.name + " (" + gi.weight + ")", color = CREAM, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                            Text(gi.detail.take(26), color = CREAM.copy(alpha = 0.6f), fontSize = 10.sp)
-                        }
-                    }
-                } else {
-                    Text("点击下方按钮，自动检测当前环境并打分", color = CREAM.copy(alpha = 0.7f), fontSize = 12.sp)
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PosterButton(text = "自动检测打分", primary = true, enabled = !busy, modifier = Modifier.weight(1f)) {
-                        busy = true
-                        BusyRunner.run {
-                            val r = YuyuGuard.check()
-                            score = r.first
-                            guardItems = r.second
-                            busy = false
-                        }
-                    }
-                    PosterButton(text = "一键过环境", enabled = !busy, modifier = Modifier.weight(1f)) {
-                        busy = true
-                        BusyRunner.run {
-                            termOut = YuyuGuard.harden()
-                            val r = YuyuGuard.check()
-                            score = r.first
-                            guardItems = r.second
-                            refresh()
-                            busy = false
-                        }
-                    }
-                }
-            }
+    fun check(): Pair<Int, List<Item>> {
+        val modDir = YuyuBuiltin.moduleDir
+        val items = ArrayList<Item>()
 
-            // 终端管理器
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0x33000000))
-                    .border(1.dp, GOLD.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text("终端管理器", color = GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                androidx.compose.material3.OutlinedTextField(
-                    value = termCmd,
-                    onValueChange = { termCmd = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    label = { Text("命令：id / getenforce / ls /data/adb/modules") },
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PosterButton(text = "执行", primary = true, enabled = !busy, modifier = Modifier.weight(1f)) {
-                        val c = termCmd.ifBlank { "id" }
-                        busy = true
-                        BusyRunner.run {
-                            termOut = YuyuGuard.terminal(c)
-                            busy = false
-                        }
-                    }
-                    PosterButton(text = "清空输出", enabled = true, modifier = Modifier.weight(1f)) { termOut = "" }
-                }
-                Text(
-                    termOut.ifEmpty { "终端输出会显示在这里" }.take(4000),
-                    color = CREAM, fontSize = 11.sp, lineHeight = 16.sp
-                )
-            }
+        val idu = Shell.run("id -u").trim()
+        val root = idu == "0"
+        items += Item("Root 权限", root, 25, if (root) "uid=0" else "uid=" + idu.ifEmpty { "未知" })
 
-'''
-    s = s.replace(anchor, block + anchor)
-    open(p, 'w', encoding='utf-8').write(s)
-    print('pager patched with guard+terminal:', 'YuyuGuard' in s)
-else:
-    open(p, 'w', encoding='utf-8').write(s)
-    print('pager already patched or anchor missing:', 'YuyuGuard' in s, anchor in s)
+        val installed = File("$modDir/module.prop").exists()
+        items += Item("主模块已部署", installed, 15, if (installed) modDir else "未找到 module.prop")
 
-# ---------- 2. rename yuyu 主控 -> yuyu 守护引擎 in res ----------
-ren = 0
-for dirpath, dirs, fs in os.walk(MAIN + '/res'):
-    if '/values' not in dirpath:
-        continue
-    for f in fs:
-        if not f.endswith('.xml'):
-            continue
-        fp = os.path.join(dirpath, f)
-        t = open(fp, encoding='utf-8').read()
-        t2 = t.replace('yuyu 主控', 'yuyu 守护引擎')
-        if t2 != t:
-            open(fp, 'w', encoding='utf-8').write(t2)
-            ren += 1
-print('renamed res files:', ren)
+        val enabled = installed && !File("$modDir/disable").exists()
+        items += Item("模块已启用", enabled, 10, if (enabled) "无 disable 标记" else "存在 disable 或未安装")
 
-# ---------- 3. rebuild module zip with new name ----------
-src_zip = WS + '/yuyu-repo/yuyu_hide.zip'
-tmp_zip = '/tmp/yuyu_hide_new.zip'
-zin = zipfile.ZipFile(src_zip)
-zout = zipfile.ZipFile(tmp_zip, 'w', zipfile.ZIP_DEFLATED)
-changed = 0
-for item in zin.infolist():
-    data = zin.read(item.filename)
-    if item.filename.endswith(('.prop', '.html', '.js', '.css', '.sh', '.json', '.md', '.txt')) or 'webroot' in item.filename:
-        try:
-            t = data.decode('utf-8')
-            t2 = t.replace('yuyu 主控', 'yuyu 守护引擎')
-            if item.filename == 'module.prop':
-                t2 = t2.replace('name=yuyu 主控 | 环境管理', 'name=yuyu 守护引擎 | 环境管理')
-            if t2 != t:
-                data = t2.encode('utf-8')
-                changed += 1
-        except UnicodeDecodeError:
-            pass
-    zi = zipfile.ZipInfo(item.filename, date_time=item.date_time)
-    zi.external_attr = item.external_attr
-    zi.compress_type = zipfile.ZIP_DEFLATED
-    zout.writestr(zi, data)
-zout.close()
-print('module zip text entries changed:', changed)
-shutil.move(tmp_zip, src_zip)
-zz = zipfile.ZipFile(src_zip)
-print('new module.prop:', zz.read('module.prop').decode()[:200].replace('\n', ' | '))
-print('entries', len(zz.namelist()))
+        val web = File("$modDir/webroot/index.html").exists()
+        items += Item("WebUI 面板", web, 10, if (web) "index.html 就绪" else "缺少 webroot/index.html")
+
+        val det = YuyuBuiltin.isDetectorInstalled()
+        items += Item("检测器就绪", det, 10, if (det) YuyuBuiltin.DETECT_PKG else "未安装检测器")
+
+        val se = Shell.run("getenforce").trim()
+        val seOk = se.equals("Enforcing", ignoreCase = true)
+        items += Item("SELinux 强制模式", seOk, 15, se.ifEmpty { "无法读取" })
+
+        val hide = File("$modDir/core/functions/hide/yuyu_hide_ctl.sh").exists()
+        items += Item("隐藏脚本就绪", hide, 10, if (hide) "yuyu_hide_ctl.sh" else "缺失")
+
+        val clean = File("$modDir/core/functions/cleaner/yuyu_clean.sh").exists()
+        items += Item("清理脚本就绪", clean, 5, if (clean) "yuyu_clean.sh" else "缺失")
+
+        val total = items.sumOf { if (it.ok) it.weight else 0 }
+        return total to items
+    }
+
+    /** 一键过环境：清掉 disable、修权限，再调用模块自带的 action.sh */
+    fun harden(): String {
+        val modDir = YuyuBuiltin.moduleDir
+        val sb = StringBuilder()
+        sb.append(Shell.run("rm -f $modDir/disable 2>/dev/null; chmod -R 755 $modDir 2>/dev/null; echo done").trim())
+        if (File("$modDir/action.sh").exists()) {
+            sb.append("\n")
+            sb.append(Shell.run("sh $modDir/action.sh 2>&1 | tail -20").trim())
+        }
+        return sb.toString().trim()
+    }
+
+    fun terminal(cmd: String): String = Shell.run(cmd).trim()
+
+    fun grade(score: Int): String = when {
+        score >= 90 -> "优秀 · 环境隐藏到位"
+        score >= 70 -> "良好 · 还有提升空间"
+        score >= 40 -> "一般 · 建议一键过环境"
+        else -> "待守护 · 请先完成部署"
+    }
+}
