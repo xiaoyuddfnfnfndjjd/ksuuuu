@@ -18,10 +18,19 @@ jobs:
           cd src
           git fetch --depth 1 origin 3c5486f3e6b9dfb70e168de32ca1a507874962a7 && git checkout -q FETCH_HEAD || echo PIN_FAIL_STAY_HEAD
           git rev-parse HEAD
-      - name: Apply yuyu patch
+      - name: Apply yuyu sources
         run: |
           cd src
-          git apply --binary ../yuyu_code.patch && echo PATCH_OK
+          n=0
+          while IFS= read -r f; do
+            rel="${f#../overrides/}"
+            mkdir -p "$(dirname "$rel")"
+            cp -f "$f" "$rel"
+            n=$((n+1))
+          done < <(find ../overrides -type f)
+          echo "OVERRIDES_OK count=$n"
+          grep -q YuyuPager manager/src/main/java/com/maplesu/core/ui/MainActivity.kt && echo MAIN_OK
+          grep -q YuyuBootReceiver manager/src/main/AndroidManifest.xml && echo MANIFEST_OK
       - name: Inject builtin assets
         run: |
           mkdir -p src/manager/src/main/assets/builtin
