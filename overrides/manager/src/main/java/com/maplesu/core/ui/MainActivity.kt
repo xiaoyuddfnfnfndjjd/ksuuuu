@@ -1036,6 +1036,14 @@ fun MainScreen(
         }
         val pagerContent = rememberSkinContentWithParameter { bottomInnerPadding: Dp ->
             Box(modifier = if (blurBackdrop != null) Modifier.layerBackdrop(blurBackdrop) else Modifier) {
+                androidx.compose.material3.SmallFloatingActionButton(
+                    onClick = { yuyuScope.launch { mainPagerState.pagerState.animateScrollToPage(4) } },
+                    containerColor = androidx.compose.ui.graphics.Color(0xFFB01515),
+                    contentColor = androidx.compose.ui.graphics.Color(0xFFFFD54F),
+                    modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd),
+                ) {
+                    androidx.compose.material3.Text("守护", fontWeight = androidx.compose.ui.text.font.FontWeight.Black)
+                }
                 HorizontalPager(
                     modifier = Modifier
                         .pagerGestureOverride(
@@ -1060,13 +1068,6 @@ fun MainScreen(
                         state = mainPagerState.pagerState,
                         snapAnimationSpec = PagerNavigationSpringSpec,
                     ),
-                androidx.compose.material3.SmallFloatingActionButton(
-                    onClick = { yuyuScope.launch { mainPagerState.pagerState.animateScrollToPage(4) } },
-                    containerColor = androidx.compose.ui.graphics.Color(0xFFB01515),
-                    contentColor = androidx.compose.ui.graphics.Color(0xFFFFD54F),
-                    modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd).padding(end = 14.dp, bottom = bottomInnerPadding + 14.dp),
-                ) {
-                    androidx.compose.material3.Text("守护", fontWeight = androidx.compose.ui.text.font.FontWeight.Black)
                 }
                 ) { page ->
                     // 只在单页作用域里读 settledPage：切页只重组受影响的页，不再波及 MainScreen。
