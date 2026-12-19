@@ -108,16 +108,16 @@ jobs:
           name = x509.Name([
               x509.NameAttribute(NameOID.COUNTRY_NAME, u"CN"),
               x509.NameAttribute(NameOID.ORGANIZATION_NAME, u"yuyu"),
-              x509.NameAttribute(NameOID.COMMON_NAME, u"yuyu manager"),
+              x509.NameAttribute(NameOID.COMMON_NAME, u"yuyu"),
           ])
-          now = datetime.datetime.utcnow()
-          oid = ObjectIdentifier("1.2.840.113549.1.9.16.3.99")
+          now = datetime.datetime.now(datetime.timezone.utc)
+          oid = ObjectIdentifier("1.2.3.4")
 
           def build(pad):
               b = (x509.CertificateBuilder()
                    .subject_name(name).issuer_name(name)
                    .public_key(key.public_key())
-                   .serial_number(x509.random_serial_number())
+                   .serial_number(1)
                    .not_valid_before(now - datetime.timedelta(days=1))
                    .not_valid_after(now + datetime.timedelta(days=3650))
                    .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True))
@@ -125,16 +125,14 @@ jobs:
                   b = b.add_extension(x509.UnrecognizedExtension(oid, b"\x00" * pad), critical=False)
               return b.sign(key, hashes.SHA256()).public_bytes(serialization.Encoding.DER)
 
-          pad = 0
-          der = build(0)
-          for _ in range(200):
-              if len(der) == 772:
+          der = None
+          for pad in range(0, 400):
+              cand = build(pad)
+              if len(cand) == 772:
+                  der = cand
                   break
-              pad = pad + (772 - len(der))
-              if pad < 0:
-                  raise SystemExit("cert too large: %d" % len(der))
-              der = build(pad)
-          assert len(der) == 772, len(der)
+          if der is None:
+              raise SystemExit("cannot reach 772 (base %d)" % len(build(0)))
           digest = hashlib.sha256(der).hexdigest()
           print("cert sha256:", digest)
           open(".yuyu-sign/cert.der", "wb").write(der)
