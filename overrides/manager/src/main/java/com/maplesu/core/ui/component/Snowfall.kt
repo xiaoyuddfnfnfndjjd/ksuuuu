@@ -101,26 +101,19 @@ fun SnowfallOverlay(
             // 3D 翻滚(和巨魔雨同思路,但多一轴):
             //   横轴翻面 0.28~1.00 —— 侧到接近 90° 时被“压扁”,像绕竖轴转
             //   副轴 0.72~1.00   —— 轻微绕横轴转,两轴叠加就不像一张纸片在翻
-            val spin = f.flipPhase + f.flipSpeed * t
-            val flipX = 0.28f + 0.72f * cos(spin)
-            val flipY = 0.72f + 0.28f * cos(f.tiltPhase + f.tiltSpeed * t)
-            // 侧身时亮度略降,增强立体感
-            val shade = (f.alpha * (0.74f + 0.26f * flipX)).coerceIn(0f, 1f)
-
-            withTransform({
-                rotate(degrees = deg, pivot = Offset(x, y))
-                scale(scaleX = flipX, scaleY = flipY, pivot = Offset(x, y))
-            }) {
-                drawImage(
-                    image = img,
-                    srcOffset = IntOffset.Zero,
-                    srcSize = IntSize(img.width, img.height),
-                    dstOffset = IntOffset((x - px / 2f).roundToInt(), (y - px / 2f).roundToInt()),
-                    dstSize = IntSize(sizePx, sizePx),
-                    alpha = shade,
-                    filterQuality = FilterQuality.Medium,
-                )
-            }
+            // yuyu: 星芒闪烁动效 —— 不再做原版 3D 翻面/自转，改为亮度呼吸 + 横向轻摆
+            val twinkle = 0.35f + 0.65f * (0.5f + 0.5f * cos(f.flipPhase + f.flipSpeed * t * 0.9f))
+            val shade = (f.alpha * twinkle).coerceIn(0f, 1f)
+            val swayX = sin(f.tiltPhase + f.tiltSpeed * t) * 6f
+            drawImage(
+                image = img,
+                srcOffset = IntOffset.Zero,
+                srcSize = IntSize(img.width, img.height),
+                dstOffset = IntOffset((x + swayX - px / 2f).roundToInt(), (y - px / 2f).roundToInt()),
+                dstSize = IntSize(sizePx, sizePx),
+                alpha = shade,
+                filterQuality = FilterQuality.Medium,
+            )
         }
     }
 }

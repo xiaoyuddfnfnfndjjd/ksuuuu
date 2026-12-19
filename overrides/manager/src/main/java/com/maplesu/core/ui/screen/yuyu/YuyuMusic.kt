@@ -121,7 +121,37 @@ object YuyuMusic {
         stopFlag = true
         runCatching { thread?.join(300) }
         thread = null
+        runCatching { cloud?.stop() }
+        runCatching { cloud?.release() }
+        cloud = null
         playingSong = null
+    }
+
+    private var cloud: android.media.MediaPlayer? = null
+
+    /** 云端听歌：直接播放 http/https 音频直链（mp3 / m4a 等）。 */
+    fun playCloud(url: String): String {
+        if (url.isBlank()) return "请输入音频直链 URL"
+        stop()
+        return try {
+            val mp = android.media.MediaPlayer()
+            mp.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            mp.setDataSource(url)
+            mp.setOnPreparedListener { playingSong = "云端音乐" }
+            mp.setOnCompletionListener { playingSong = null; runCatching { it.release() } }
+            mp.setOnErrorListener { _, _, _ -> playingSong = null; true }
+            mp.prepareAsync()
+            cloud = mp
+            playingSong = "云端音乐"
+            ""
+        } catch (t: Throwable) {
+            "播放失败：${t.message ?: t.javaClass.simpleName}"
+        }
     }
 }
 
@@ -157,6 +187,51 @@ fun YuyuMusicScreen(onBack: () -> Unit) {
             Text("音乐播放", color = Color(0xFFFFD54F), fontSize = 22.sp, fontWeight = FontWeight.Black)
         }
         Text("内置旋律 · 点击即可播放，不读取任何文件", color = Color(0xFFFFF3E0).copy(alpha = 0.75f), fontSize = 12.sp)
+        var cloudUrl by remember { mutableStateOf("") }
+        var cloudMsg by remember { mutableStateOf("") }
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color(0x33000000))
+                .border(1.dp, Color(0xFFFFD54F).copy(alpha = 0.5f), RoundedCornerShape(14.dp))
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("云端听歌 · 音频直链", color = Color(0xFFFFD54F), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            androidx.compose.material3.OutlinedTextField(
+                value = cloudUrl,
+                onValueChange = { cloudUrl = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text("https://.../song.mp3") },
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(42.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(Color(0xFFFFD54F))
+                        .clickable {
+                            cloudMsg = YuyuMusic.playCloud(cloudUrl.trim())
+                            now = YuyuMusic.playingSong
+                        },
+                    contentAlignment = Alignment.Center,
+                ) { Text("播放链接", color = Color(0xFF2A0000), fontWeight = FontWeight.Black, fontSize = 13.sp) }
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(42.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(Color(0x22FFFFFF))
+                        .clickable { YuyuMusic.stop(); now = null }
+                        .border(1.dp, Color(0xFFFFD54F).copy(alpha = 0.5f), RoundedCornerShape(9.dp)),
+                    contentAlignment = Alignment.Center,
+                ) { Text("停止", color = Color(0xFFFFF3E0), fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+            }
+            if (cloudMsg.isNotBlank()) Text(cloudMsg, color = Color(0xFFFF8A80), fontSize = 11.sp)
+        }
         for (song in YuyuMusic.songs) {
             val playing = YuyuMusic.isPlaying(song.title)
             Column(
