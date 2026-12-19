@@ -93,14 +93,14 @@ object ThemeController {
             }
         }
 
-        val colorMode = ColorMode.fromValue(colorModeValue)
+        val colorMode = ColorMode.fromValue(ColorMode.fromValue(colorModeValue).toNonMonetMode())
 
         // 「用壁纸主色」:开启且有壁纸时,用从壁纸里提取出来的主色当种子色
         val wallpaperColor = if (repo.wallpaperSeed && theme.optBoolean("isBackgroundEnabled",true)) repo.wallpaperSeedColor else 0
         val suki = theme.has("sukisu.original")
-        val rawKeyColor = if (suki) theme.optInt("finasu_keyColor", repo.keyColor) else repo.keyColor
-        // yuyu: 默认红色主色（用户未自定义主题时）
-        val keyColor = if (rawKeyColor == 0) 0xFFB01515.toInt() else rawKeyColor
+        val rawKeyColor = if (suki) theme.optInt("finasu_keyColor", 0xFFB01515.toInt()) else 0xFFB01515.toInt()
+        // yuyu: 固定红色主色
+        val keyColor = 0xFFB01515.toInt()
         val paletteStyleStr = if (suki) theme.optString("colorStyle", "TONAL_SPOT").lowercase().split('_').joinToString("") { it.replaceFirstChar(Char::uppercase) } else repo.colorStyle
         val paletteStyle = try {
             PaletteStyle.valueOf(paletteStyleStr)
@@ -115,7 +115,7 @@ object ThemeController {
         }
 
         return AppSettings(colorMode, keyColor, paletteStyle, colorSpec,
-            dynamicColor = if (rawKeyColor == 0) false else if (theme.has("useSystemDynamicColor")) theme.optBoolean("useSystemDynamicColor") else null,
+            dynamicColor = false,
             generationMode = theme.optString("colorGenerationMode", "custom"),
             contrast = when (theme.optString("colorContrast")) { "MEDIUM" -> .5; "HIGH" -> 1.0; else -> 0.0 },
             wallpaperColor = wallpaperColor)

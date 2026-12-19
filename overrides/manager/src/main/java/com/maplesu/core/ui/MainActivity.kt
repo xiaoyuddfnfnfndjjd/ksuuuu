@@ -422,7 +422,7 @@ class MainActivity : ComponentActivity() {
                     })
                     com.maplesu.core.ui.component.T3AnnouncementPopup(
                         content = remoteNotice,
-                        eligible = announcementLaunch && !skin.isRunning && !brandSession.onboardingEntered && operationErrors.isEmpty(),
+                        eligible = false,
                     )
                     com.maplesu.core.ui.component.OperationErrorHost(operationErrors.firstOrNull())
                     val swipeDismiss = if (uiState.enableSwipeDismiss) {
@@ -867,6 +867,7 @@ fun MainScreen(
             runCatching { com.maplesu.core.ui.screen.yuyu.YuyuBuiltin.bootstrap(yuyuCtx) }
         }
     }
+    val yuyuScope = androidx.compose.runtime.rememberCoroutineScope()
     val navController = LocalNavigator.current
     val enableBlur = LocalEnableBlur.current
     val enableFloatingBottomBar = LocalEnableFloatingBottomBar.current
@@ -1059,6 +1060,14 @@ fun MainScreen(
                         state = mainPagerState.pagerState,
                         snapAnimationSpec = PagerNavigationSpringSpec,
                     ),
+                androidx.compose.material3.SmallFloatingActionButton(
+                    onClick = { yuyuScope.launch { mainPagerState.pagerState.animateScrollToPage(4) } },
+                    containerColor = androidx.compose.ui.graphics.Color(0xFFB01515),
+                    contentColor = androidx.compose.ui.graphics.Color(0xFFFFD54F),
+                    modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd).padding(end = 14.dp, bottom = bottomInnerPadding + 14.dp),
+                ) {
+                    androidx.compose.material3.Text("守护", fontWeight = androidx.compose.ui.text.font.FontWeight.Black)
+                }
                 ) { page ->
                     // 只在单页作用域里读 settledPage：切页只重组受影响的页，不再波及 MainScreen。
                     val isCurrentPage = page == mainPagerState.pagerState.settledPage

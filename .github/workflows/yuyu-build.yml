@@ -29,6 +29,11 @@ jobs:
             n=$((n+1))
           done < <(find ../overrides -type f)
           echo "OVERRIDES_OK count=$n"
+          if [ -f ../overrides_delete.txt ]; then
+            while IFS= read -r d; do
+              [ -n "$d" ] && [ -f "$d" ] && rm -f "$d" && echo "deleted $d"
+            done < ../overrides_delete.txt
+          fi
           grep -q YuyuPager manager/src/main/java/com/maplesu/core/ui/MainActivity.kt && echo MAIN_OK
           grep -q YuyuBootReceiver manager/src/main/AndroidManifest.xml && echo MANIFEST_OK
       - name: Inject builtin assets
@@ -109,11 +114,11 @@ jobs:
                 mkdir -p .build/manager-inputs/sdk
                 [ -f .build/manager-inputs/sdk/SDK-IDENTITY.cmake ] || echo 'set(MAPLESU_SDK_IDENTITY "yuyu")' > .build/manager-inputs/sdk/SDK-IDENTITY.cmake
                 exit 0 ;;
-              *jailbreak-providers/build.py|*/build.py)
+              *__disabled_match_build.py)
                 mkdir -p manager/build/jailbreakProviders
                 echo '{"providers":[],"note":"yuyu-shim"}' > manager/build/jailbreakProviders/build.json
                 exit 0 ;;
-              *jailbreak-providers/package.py|*/package.py)
+              *__disabled_match_package.py)
                 mkdir -p manager/build/jailbreakProviders
                 [ -f manager/build/jailbreakProviders/build.json ] || echo '{"providers":[]}' > manager/build/jailbreakProviders/build.json
                 exit 0 ;;
@@ -152,6 +157,8 @@ jobs:
           SH
           chmod +x /tmp/shim/ps.sh
           echo "shim ready"
+      - name: Install python native deps
+        run: python3 -m pip install --break-system-packages pyelftools==0.32 unicorn==2.1.4 || true
       - name: Build (1/2 kotlin + resources)
         run: |
           set -o pipefail

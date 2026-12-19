@@ -209,7 +209,13 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
     var msg by remember { mutableStateOf("") }
     var openGroup by remember { mutableStateOf<String?>(null) }
     var showDeclare by remember { mutableStateOf(false) }
+    var showCustom by remember { mutableStateOf(false) }
     val solutions = remember { loadSolutions(context) }
+    LaunchedEffect(Unit) { YuyuUi.load(context) }
+    val yTop = YuyuUi.gradTop.value
+    val yBottom = YuyuUi.gradBottom.value
+    val yAccent = YuyuUi.accent.value
+    val yShowStar = YuyuUi.showStar.value
 
     fun refresh() {
         installed = YuyuBuiltin.isInstalled()
@@ -231,9 +237,11 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(RED_DEEP, RED_MAIN, RED_DEEP)))
+            .background(Brush.verticalGradient(listOf(yTop, yBottom, yTop)))
     ) {
-        if (showDeclare) {
+        if (showCustom) {
+            CustomUiScreen(onBack = { showCustom = false })
+        } else if (showDeclare) {
             DeclarationScreen(onBack = { showDeclare = false })
         } else {
         Column(
@@ -245,7 +253,7 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
         ) {
             // 顶部海报头
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("★", color = GOLD, fontSize = 34.sp, fontWeight = FontWeight.Black)
+                if (yShowStar) Text("★", color = yAccent, fontSize = 34.sp, fontWeight = FontWeight.Black)
                 Text(
                     "yuyu 主控",
                     color = GOLD,
@@ -353,10 +361,10 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
                     modifier = Modifier.weight(1f)
                 ) { showDeclare = true }
                 PosterButton(
-                    text = "返回管理器",
+                    text = "自定义外观",
                     enabled = true,
                     modifier = Modifier.weight(1f)
-                ) { msg = "当前页面即管理器界面" }
+                ) { showCustom = true }
             }
 
             var score by remember { mutableStateOf(-1) }
@@ -503,6 +511,109 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
             )
         }
         }
+    }
+}
+
+
+private data class YuyuThemePreset(val key: String, val label: String, val top: Long, val bottom: Long, val accent: Long)
+
+private val YUYU_PRESETS = listOf(
+    YuyuThemePreset("red", "红色经典", 0xFF6E0808, 0xFFB01515, 0xFFFFD54F),
+    YuyuThemePreset("gold", "暗金", 0xFF2B1A00, 0xFF7A4F00, 0xFFFFD54F),
+    YuyuThemePreset("ink", "曜石黑", 0xFF0E0E0E, 0xFF2A2A2A, 0xFFE53935),
+    YuyuThemePreset("jade", "竹青", 0xFF0B2E1F, 0xFF1B5E20, 0xFFFFD54F),
+    YuyuThemePreset("azure", "靛蓝", 0xFF0A1F3D, 0xFF0D47A1, 0xFFFFD54F),
+)
+
+private object YuyuUi {
+    val gradTop = mutableStateOf(Color(0xFF6E0808))
+    val gradBottom = mutableStateOf(Color(0xFFB01515))
+    val accent = mutableStateOf(Color(0xFFFFD54F))
+    val showStar = mutableStateOf(true)
+    val compact = mutableStateOf(false)
+    var themeKey: String = "red"
+
+    fun apply(key: String) {
+        val p = YUYU_PRESETS.firstOrNull { it.key == key } ?: YUYU_PRESETS[0]
+        themeKey = p.key
+        gradTop.value = Color(p.top)
+        gradBottom.value = Color(p.bottom)
+        accent.value = Color(p.accent)
+    }
+
+    fun load(context: Context) {
+        val sp = context.getSharedPreferences("yuyu_ui", Context.MODE_PRIVATE)
+        apply(sp.getString("theme", "red") ?: "red")
+        showStar.value = sp.getBoolean("star", true)
+        compact.value = sp.getBoolean("compact", false)
+    }
+
+    fun persist(context: Context) {
+        val sp = context.getSharedPreferences("yuyu_ui", Context.MODE_PRIVATE)
+        sp.edit().putString("theme", themeKey).putBoolean("star", showStar.value).putBoolean("compact", compact.value).apply()
+    }
+}
+
+@Composable
+private fun CustomUiScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            PosterButton(text = "← 返回", modifier = Modifier.width(96.dp)) { onBack() }
+            Spacer(Modifier.width(12.dp))
+            Text("自定义外观", color = YuyuUi.accent.value, fontSize = 22.sp, fontWeight = FontWeight.Black)
+        }
+        Text("选中立即生效并自动保存，返回即可看效果", color = CREAM.copy(alpha = 0.75f), fontSize = 12.sp)
+
+        Text("主题配色", color = YuyuUi.accent.value, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        for (p in YUYU_PRESETS) {
+            val chosen = YuyuUi.themeKey == p.key
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (chosen) Color(0x55FFFFFF) else Color(0x33000000))
+                    .border(if (chosen) 2.dp else 1.dp, Color(p.accent), RoundedCornerShape(12.dp))
+                    .clickable {
+                        YuyuUi.apply(p.key)
+                        YuyuUi.persist(context)
+                    }
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    Modifier
+                        .height(30.dp)
+                        .width(46.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Brush.horizontalGradient(listOf(Color(p.top), Color(p.bottom), Color(p.accent))))
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(p.label, color = CREAM, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(if (chosen) "已选" else "选择", color = Color(p.accent), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+
+        Text("显示选项", color = YuyuUi.accent.value, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PosterButton(text = if (YuyuUi.showStar.value) "顶部星标：开" else "顶部星标：关", modifier = Modifier.weight(1f)) {
+                YuyuUi.showStar.value = !YuyuUi.showStar.value
+                YuyuUi.persist(context)
+            }
+            PosterButton(text = "恢复默认", modifier = Modifier.weight(1f)) {
+                YuyuUi.apply("red")
+                YuyuUi.showStar.value = true
+                YuyuUi.compact.value = false
+                YuyuUi.persist(context)
+            }
+        }
+        Text("说明：本页外观设置只作用于「主模块」页；管理器其它页面用系统设置里的主题入口调节。", color = CREAM.copy(alpha = 0.65f), fontSize = 11.sp, lineHeight = 16.sp)
     }
 }
 

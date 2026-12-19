@@ -1,0 +1,16 @@
+manager/src/main/res/drawable-hdpi/ic_launcher_foreground.png
+manager/src/main/res/drawable-hdpi/ic_launcher_splash.png
+manager/src/main/res/drawable-hdpi/maplesu_splash_brand.png
+manager/src/main/res/drawable-mdpi/ic_launcher_foreground.png
+manager/src/main/res/drawable-mdpi/ic_launcher_splash.png
+manager/src/main/res/drawable-mdpi/maplesu_splash_brand.png
+manager/src/main/res/drawable-nodpi/art_default.jpg
+manager/src/main/res/drawable-xhdpi/ic_launcher_foreground.png
+manager/src/main/res/drawable-xhdpi/ic_launcher_splash.png
+manager/src/main/res/drawable-xhdpi/maplesu_splash_brand.png
+manager/src/main/res/drawable-xxhdpi/ic_launcher_foreground.png
+manager/src/main/res/drawable-xxhdpi/ic_launcher_splash.png
+manager/src/main/res/drawable-xxhdpi/maplesu_splash_brand.png
+manager/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png
+manager/src/main/res/drawable-xxxhdpi/ic_launcher_splash.png
+manager/src/main/res/drawable-xxxhdpi/maplesu_splash_brand.png
