@@ -1068,7 +1068,6 @@ fun MainScreen(
                         state = mainPagerState.pagerState,
                         snapAnimationSpec = PagerNavigationSpringSpec,
                     ),
-                }
                 ) { page ->
                     // 只在单页作用域里读 settledPage：切页只重组受影响的页，不再波及 MainScreen。
                     val isCurrentPage = page == mainPagerState.pagerState.settledPage
