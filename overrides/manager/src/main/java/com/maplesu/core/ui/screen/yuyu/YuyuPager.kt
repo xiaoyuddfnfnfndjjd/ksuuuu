@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -65,7 +65,7 @@ private fun loadSolutions(context: Context): List<FixItem> = try {
 
 private val FIX_GROUPS = listOf(
     "SELinux / 域与日志" to listOf("selinux", "sepolicy", "域", "avc"),
-    "Root / SU 痕迹" to listOf("su", "root", "magisk", "ksu", "ksu", "守护", "挂载", "mount"),
+    "Root / SU 痕迹" to listOf("su", "root", "magisk", "ksu", "守护", "挂载", "mount"),
     "内核 / 驱动探针" to listOf("内核", "kernel", "jit", "kmid", "私有接口", "驱动", "kallsyms"),
     "应用 / 包与权限" to listOf("应用", "包", "权限", "pm ", "app", "pid", "uid"),
     "属性 / 指纹与 TEE" to listOf("属性", "prop", "指纹", "tee", "锁", "密钥", "证书"),
@@ -132,9 +132,70 @@ private fun StatusLine(label: String, value: String, ok: Boolean) {
     }
 }
 
+/** 声明与致谢页 */
+@Composable
+private fun DeclarationScreen(onBack: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            PosterButton(text = "← 返回", modifier = Modifier.width(96.dp)) { onBack() }
+            Spacer(Modifier.width(12.dp))
+            Text("声明与致谢", color = GOLD, fontSize = 22.sp, fontWeight = FontWeight.Black)
+        }
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color(0x33000000))
+                .border(1.dp, GOLD.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text("关于本项目", color = GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(
+                "本软件由 yuyu 基于开源项目 MapleSU（作者 MapleAutumn，仓库 FengQiuFQ/MapleSU）二次修改与定制：" +
+                    "重新设计了界面风格，内置了 yuyu 主模块与检测器，补充了开机自动部署与检测对抗速查等功能。",
+                color = CREAM, fontSize = 13.sp, lineHeight = 20.sp
+            )
+            Text(
+                "在此向原作者 MapleAutumn 以及 MapleSU、KernelSU（weishu）、KernelPatch、Magisk 等全部上游开源作者致以诚挚的感谢。" +
+                    "本版本沿用并保留原项目及其上游组件的开源许可与署名。",
+                color = CREAM, fontSize = 13.sp, lineHeight = 20.sp
+            )
+            Text("修改者与维护", color = GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(
+                "yuyu｜TG 频道：@yuyuxm66\n" +
+                    "二次修改范围：界面风格与品牌、主模块页、内置模块与检测器打包、开机自动部署逻辑、检测对抗速查资料。",
+                color = CREAM, fontSize = 13.sp, lineHeight = 20.sp
+            )
+            Text("使用声明", color = GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(
+                "1. 本软件仅供个人学习、研究与技术交流使用，请勿用于商业用途或任何违法用途。\n" +
+                    "2. 修改、刷机、Root 存在风险，请自行评估并承担相应后果。\n" +
+                    "3. 原项目版权归原作者所有；本版本对源码的修改部分由 yuyu 负责。\n" +
+                    "4. 若原项目作者认为本二次修改存在不妥，可联系修改者处理。",
+                color = CREAM, fontSize = 13.sp, lineHeight = 20.sp
+            )
+        }
+        Text(
+            "吃水不忘挖井人 · 感谢每一位开源贡献者",
+            color = GOLD.copy(alpha = 0.85f),
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
 /**
  * yuyu 主模块页 —— 底部「主模块」入口。
- * 红色海报风格 + 内置模块零触摸安装 + 检测器入口 + 82 条修复方案速查。
+ * 红色海报风格 + 内置模块零触摸安装 + 检测器入口 + 82 条修复方案速查 + 声明与致谢。
  */
 @Composable
 fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
@@ -147,6 +208,7 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
     var busy by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf("") }
     var openGroup by remember { mutableStateOf<String?>(null) }
+    var showDeclare by remember { mutableStateOf(false) }
     val solutions = remember { loadSolutions(context) }
 
     fun refresh() {
@@ -171,6 +233,9 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(RED_DEEP, RED_MAIN, RED_DEEP)))
     ) {
+        if (showDeclare) {
+            DeclarationScreen(onBack = { showDeclare = false })
+        } else {
         Column(
             Modifier
                 .fillMaxSize()
@@ -281,6 +346,109 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
                     BusyRunner.run { refresh(); busy = false }
                 }
             }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PosterButton(
+                    text = "声明与致谢",
+                    enabled = true,
+                    modifier = Modifier.weight(1f)
+                ) { showDeclare = true }
+                PosterButton(
+                    text = "返回管理器",
+                    enabled = true,
+                    modifier = Modifier.weight(1f)
+                ) { msg = "当前页面即管理器界面" }
+            }
+
+            var score by remember { mutableStateOf(-1) }
+            var guardItems by remember { mutableStateOf(listOf<YuyuGuard.Item>()) }
+            var termCmd by remember { mutableStateOf("") }
+            var termOut by remember { mutableStateOf("") }
+
+            // 环境守护评分
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color(0x33000000))
+                    .border(1.dp, GOLD.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("环境守护评分", color = GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text(if (score < 0) "未检测" else "$score / 100", color = GOLD, fontSize = 18.sp, fontWeight = FontWeight.Black)
+                }
+                if (score >= 0) {
+                    Text(YuyuGuard.grade(score), color = CREAM, fontSize = 12.sp)
+                    for (gi in guardItems) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(if (gi.ok) "OK" else "XX", color = if (gi.ok) Color(0xFF7CFC00) else Color(0xFFFF5252), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.width(6.dp))
+                            Text(gi.name + " (" + gi.weight + ")", color = CREAM, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            Text(gi.detail.take(26), color = CREAM.copy(alpha = 0.6f), fontSize = 10.sp)
+                        }
+                    }
+                } else {
+                    Text("点击下方按钮，自动检测当前环境并打分", color = CREAM.copy(alpha = 0.7f), fontSize = 12.sp)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PosterButton(text = "自动检测打分", primary = true, enabled = !busy, modifier = Modifier.weight(1f)) {
+                        busy = true
+                        BusyRunner.run {
+                            val r = YuyuGuard.check()
+                            score = r.first
+                            guardItems = r.second
+                            busy = false
+                        }
+                    }
+                    PosterButton(text = "一键过环境", enabled = !busy, modifier = Modifier.weight(1f)) {
+                        busy = true
+                        BusyRunner.run {
+                            termOut = YuyuGuard.harden()
+                            val r = YuyuGuard.check()
+                            score = r.first
+                            guardItems = r.second
+                            refresh()
+                            busy = false
+                        }
+                    }
+                }
+            }
+
+            // 终端管理器
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color(0x33000000))
+                    .border(1.dp, GOLD.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("终端管理器", color = GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                androidx.compose.material3.OutlinedTextField(
+                    value = termCmd,
+                    onValueChange = { termCmd = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("命令：id / getenforce / ls /data/adb/modules") },
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PosterButton(text = "执行", primary = true, enabled = !busy, modifier = Modifier.weight(1f)) {
+                        val c = termCmd.ifBlank { "id" }
+                        busy = true
+                        BusyRunner.run {
+                            termOut = YuyuGuard.terminal(c)
+                            busy = false
+                        }
+                    }
+                    PosterButton(text = "清空输出", enabled = true, modifier = Modifier.weight(1f)) { termOut = "" }
+                }
+                Text(
+                    termOut.ifEmpty { "终端输出会显示在这里" }.take(4000),
+                    color = CREAM, fontSize = 11.sp, lineHeight = 16.sp
+                )
+            }
 
             // 修复方案
             Text("检测对抗速查 · ${solutions.size} 条", color = GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold)
@@ -333,6 +501,7 @@ fun YuyuPager(bottomPadding: Dp, isCurrentPage: Boolean) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
+        }
         }
     }
 }
