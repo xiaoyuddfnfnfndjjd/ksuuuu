@@ -69,6 +69,8 @@ jobs:
           rustup --version || true
           rustup target add aarch64-linux-android 2>&1 | tail -3 || true
           rustup target list --installed
+      - name: Fetch ghostlock extractor crates
+        run: cargo fetch --locked --manifest-path src/jailbreak-providers/ghostlock/extractor-native/Cargo.toml || true
       - name: Prepare native inputs (official flow)
         run: |
           cd src
