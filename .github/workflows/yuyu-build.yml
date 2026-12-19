@@ -37,6 +37,7 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('src/gradle/wrapper/gradle-wrapper.properties') }}
       - name: Build
         run: |
+          set +e
           cd src
           mkdir -p /tmp/shim
           cat > /tmp/shim/python <<'SH'
@@ -63,9 +64,17 @@ jobs:
           ln -sf /tmp/shim/python /tmp/shim/python3
           export PATH=/tmp/shim:$PATH
           chmod +x gradlew
-          ./gradlew :manager:assembleDebug --no-daemon --console=plain \
-            --max-workers=4 -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g" \
-            -x lintVitalAnalyzeRelease -x lintVitalRelease -x test -x lint
+          timeout --signal=TERM --kill-after=2m 48m ./gradlew :manager:assembleDebug \
+            --no-daemon --console=plain --max-workers=4 \
+            -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g" \
+            -Dkotlin.compiler.execution.strategy=in-process \
+            -Pkotlin.compiler.execution.strategy=in-process \
+            -x lintVitalAnalyzeRelease -x lintVitalRelease -x test -x lint 2>&1 | tee /tmp/gradle.out
+          code=${PIPESTATUS[0]}
+          echo "GRADLE_EXIT=$code"
+          mkdir -p manager/build/reports
+          cp /tmp/gradle.out manager/build/reports/gradle-build.log
+          exit $code
       - name: Upload build logs
         if: always()
         uses: actions/upload-artifact@v4
