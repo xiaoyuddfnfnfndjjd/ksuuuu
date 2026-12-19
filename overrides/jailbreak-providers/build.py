@@ -147,7 +147,7 @@ def ir_specs(report):
     specs = []
     for record_path in sorted((ROOT / "ir-loader" / "specs").glob("*.ir.spec.json")):
         record = json.loads(record_path.read_text(encoding="utf-8"))
-        spec_path = Path(record["spec"])
+        spec_path = Path(str(record["spec"]).replace("\\", "/"))
         if not spec_path.is_absolute():
             spec_path = (ROOT.parent / spec_path).resolve()
         if not spec_path.is_file():
@@ -561,7 +561,7 @@ if __name__ == "__main__":
                        str(ROOT / "root-loader" / "build_root_module.py"),
                        "--ndk-dir", str(ndk), "--out-dir", str(per_kmi / kmi),
                        "--contract", str(candidate), "--quiet"]
-            image = body.get("imagePath")
+            image = (body.get("imagePath") or "").replace("\\", "/")
             if image and (ROOT / image).is_file():
                 command += ["--image", str(ROOT / image)]
             if subprocess.run(command).returncode:
