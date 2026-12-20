@@ -133,7 +133,7 @@
     <string name="install_target_mode">目标工作模式</string>
     <!-- 一行说明「这一次会怎么装」；产品名只出现在 work_mode_lite / work_mode_ksu 里。 -->
     <string name="install_target_mode_ultra_summary">无痕模式 · 修补 boot 内核</string>
-    <string name="install_target_mode_normal_summary">玩机兼容模式 · 使用 KernelSU 安装</string>
+    <string name="install_target_mode_normal_summary">玩机兼容模式 · 使用 内核模块 安装</string>
     <string name="install_target_mode_current">目标：%1$s</string>
     <string name="install_target_mode_locked">安装或切换进行中，暂时不能更改</string>
     <string name="install_target_kernel_loading">正在读取内核信息，请稍候…</string>

@@ -1,4 +1,10 @@
 package com.maplesu.core.ui.screen.yuyu
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,6 +38,8 @@ import com.maplesu.core.ui.screen.home.SystemInfo
  */
 @Composable
 fun YuyuHomeDeck(systemInfo: SystemInfo, modifier: Modifier = Modifier) {
+    val appear = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { appear.animateTo(1f, tween(240, easing = FastOutSlowInEasing)) }
     val gold = Color(0xFFFFD54F)
     val cream = Color(0xFFFFF3E0)
     val selinux = when {
@@ -51,6 +59,12 @@ fun YuyuHomeDeck(systemInfo: SystemInfo, modifier: Modifier = Modifier) {
     }
     Column(
         modifier = modifier
+            .graphicsLayer {
+                alpha = appear.value
+                scaleX = 1.03f - 0.03f * appear.value
+                scaleY = 1.03f - 0.03f * appear.value
+                translationY = (1f - appear.value) * 6.dp.toPx()
+            }
             .clip(RoundedCornerShape(18.dp))
             .background(Brush.verticalGradient(listOf(Color(0xFF2E0A0A), Color(0xFF150303), Color(0xFF0E0202))))
             .border(1.dp, gold.copy(alpha = 0.55f), RoundedCornerShape(18.dp))

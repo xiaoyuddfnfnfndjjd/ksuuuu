@@ -2,7 +2,7 @@
 <!-- 「关于 yuyu 主控」小窗 · 简体中文。与 values/maplesu_about.xml 键一一对应。 -->
 <resources>
     <string name="about_maple_title">关于 yuyu 主控</string>
-    <string name="about_join_telegram">加入 Telegram 频道</string>
+    <string name="about_join_telegram">加入 yuyu 频道</string>
     <string name="about_view_advisors">查看 yuyu 用户顾问名单</string>
     <string name="about_maple_entry_summary">功能简介、开源致谢与许可</string>
     <string name="about_maple_overview">yuyu 主控 · 功能简介：\n★ 守护引擎：内置主模块与检测器，开箱即用\n★ 镜像修补与刷入：自定义 boot / init_boot 修补，分区直刷\n★ 环境守护评分：一键自检并优化运行环境\n★ 终端管理器：常用环境命令随时执行\n★ 外观工坊：主题配色与红星飘落速率 / 数量 / 大小实时可调\n★ 云端公告 &amp; 内置音乐：启动拉取公告，旋律随时播放</string>
@@ -11,11 +11,11 @@
     <string name="about_maple_ultra_point_kernel">内核方案由 yuyu 维护，提供完整 ROOT 权限管理。</string>
     <string name="about_maple_ultra_point_selinux">零模块下保持 SELinux Enforcing，无可见策略修改。</string>
     <string name="about_maple_ultra_point_side_channel">从内核层减少侧信道特征，环境更干净。</string>
-    <string name="about_maple_normal">兼容 KernelSU 模块生态，支持标准刷入。</string>
+    <string name="about_maple_normal">兼容 内核模块 模块生态，支持标准刷入。</string>
     <string name="about_maple_developers">开发者：yuyu（TG：@yuyuxm66）</string>
     <string name="about_maple_community">官方频道 · 更新与公告</string>
-    <string name="about_maple_credits">致谢（本版本基于 MapleSU 开源项目二次开发，特别感谢原作者 MapleAutumn 与全部上游作者）：</string>
-    <string name="about_maple_credit_7kimisu">管理器的直接派生基础，保留原作署名与许可。</string>
+    <string name="about_maple_credits">致谢：感谢所有开源作者。</string>
+    <string name="about_maple_credit_开源社区">管理器的直接派生基础，保留原作署名与许可。</string>
     <string name="about_maple_credit_finasu">UI 设计与交互的主要参考。</string>
     <string name="about_maple_credit_kernelsu">Normal 模式的主要实现来源与模块生态基础。</string>
     <string name="about_maple_credit_kernelpatch">内核补丁方向的开源工作。</string>

@@ -488,6 +488,9 @@ class MainActivity : ComponentActivity() {
                             entry<Route.ThemeLayout>(swipeDismiss = swipeDismiss) { com.maplesu.core.ui.screen.settings.ThemeLayoutScreen() }
                             entry<Route.ThemeMedia>(swipeDismiss = swipeDismiss) { com.maplesu.core.ui.screen.settings.ThemeMediaScreen() }
                             entry<Route.About>(swipeDismiss = swipeDismiss) { AboutScreen() }
+                            entry<Route.YuyuLab>(swipeDismiss = swipeDismiss) {
+                                com.maplesu.core.ui.screen.yuyu.YuyuLabScreen(onBack = { navigator.pop() })
+                            }
                             entry<Route.Sulog>(swipeDismiss = swipeDismiss) { SulogScreen() }
                             entry<Route.ColorPalette>(swipeDismiss = swipeDismiss) { ColorPaletteScreen() }
                             entry<Route.AppProfileTemplate>(swipeDismiss = swipeDismiss) { AppProfileTemplateScreen() }
@@ -608,25 +611,10 @@ class MainActivity : ComponentActivity() {
                     }
                     }
                     } // ThemeOperationsHost
-                    // 枫叶特效:铺在最上层,纯视觉、不吃触摸;关掉时完全不参与组合(零开销)
-                    // ⚠️ v0.13.157:隐身时也照常画(没 root 的用户也有这个特效,不是 root 特征)
+                    // yuyu 星火上升：红星/金星从下方上浮，轻微闪烁与左右轻摆（替代原枫叶与巨魔雨）
                     if ((skin.appliedScene && uiState.snowEnabled) ||
                         (!skin.appliedScene && uiMode == UiMode.Miuix && uiState.introComic)) {
-                        com.maplesu.core.ui.component.SnowfallOverlay(
-                            sizeScale = uiState.snowSize,
-                            speedScale = uiState.snowSpeed,
-                            tiltEnabled = skin.appliedScene && uiState.gravityEnabled,
-                            gravityMode = uiState.gravityMode,
-                        )
-                    }
-                    // 巨魔雨:蓝巨魔图标翻滚下落,同样不吃触摸
-                    if (skin.appliedScene && uiState.trollRainEnabled) {
-                        com.maplesu.core.ui.component.TrollRainOverlay(
-                            sizeScale = uiState.trollRainSize,
-                            speedScale = uiState.trollRainSpeed,
-                            tiltEnabled = uiState.gravityEnabled,
-                            gravityMode = uiState.gravityMode,
-                        )
+                        com.maplesu.core.ui.component.YuyuSparksOverlay()
                     }
                   }
                   } // Confirmed T3 disable replaces interactive content until the task exits.

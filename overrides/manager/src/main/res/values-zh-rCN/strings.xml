@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 应用名称由默认资源统一定义为 MapleSU。 -->
+    <!-- 应用名称由默认资源统一定义为 开源项目。 -->
     <string name="home">主页</string>
     <string name="home_not_installed">未安装</string>
     <string name="home_click_to_install">点击安装</string>
@@ -14,7 +14,7 @@
     <string name="home_manager_not_recognized_title">内核未就绪</string>
     <string name="home_can_install">可以安装了</string>
     <string name="home_can_install_summary">已拿到 root 权限 —— 点这里安装内核，装完重启即可</string>
-    <string name="home_manager_not_recognized_detail">yuyu 尚未确认已配对的 Root 权限。\n\n· 从其他 Root 管理器（KernelSU / APatch / 面具）迁移：\n先在原管理器内授予 yuyu Root，再使用直接安装。\n\n· 卸载重装或仅恢复了 APK：\n安装数据可能缺失。请重新完成 yuyu 安装流程，并保留原厂 boot 镜像用于恢复。</string>
+    <string name="home_manager_not_recognized_detail">yuyu 尚未确认已配对的 Root 权限。\n\n· 从其他 Root 管理器（内核模块 / APatch / 面具）迁移：\n先在原管理器内授予 yuyu Root，再使用直接安装。\n\n· 卸载重装或仅恢复了 APK：\n安装数据可能缺失。请重新完成 yuyu 安装流程，并保留原厂 boot 镜像用于恢复。</string>
     <string name="home_working">工作中</string>
     <string name="home_working_version">版本：%s</string>
     <string name="home_lkm_update_available">内嵌 LKM 有可用更新，点击更新</string>
@@ -61,18 +61,18 @@
     <string name="module_repo_not_in_index">该模块当前不在模块仓库索引中，无法从此处安装</string>
     <string name="module_repo_no_readme">暂无说明文档</string>
     <string name="module_repo_health_stale">模块仓库最近未能同步此模块，信息可能已过时</string>
-    <string name="module_repo_immutable_release">不可变的 GitHub Release</string>
+    <string name="module_repo_immutable_release">不可变的发布版本</string>
     <string name="module_repo_source_commit">提交 %s</string>
     <string name="module_repo_license">许可证</string>
     <string name="module_repo_homepage">主页</string>
     <string name="module_repo_support">支持</string>
     <string name="module_repo_integrity">完整性</string>
-    <string name="module_repo_integrity_desc">仅从不可变的 GitHub Release 下载，安装前会校验记录的文件大小和 SHA-256</string>
+    <string name="module_repo_integrity_desc">仅从不可变的发布版本 下载，安装前会校验记录的文件大小和 SHA-256</string>
     <string name="module_repo_download_verify_failed">%s 未通过完整性校验（大小或 SHA-256 不一致），已删除</string>
-    <string name="module_repo_download_url_blocked">已阻止下载：仅允许从 GitHub Release 下载</string>
+    <string name="module_repo_download_url_blocked">已阻止下载：仅允许从 发布页 下载</string>
     <string name="module_repo_readme_failed">说明文档加载失败</string>
     <string name="module_repo_tags">标签</string>
-    <string name="module_repo_stars">GitHub 星标</string>
+    <string name="module_repo_stars">代码平台 星标</string>
     <string name="module_repo_attestation">构建来源证明（Attestation）</string>
     <string name="module_repo_release_page">Release 页面</string>
     <string name="module_update_unverifiable">无法通过模块仓库校验 %s 的更新，已取消下载</string>
@@ -106,12 +106,12 @@
     <string name="jailbreak_reboot_warning">当前处于越狱模式，重启后将失去 Root 权限，开机后需要重新越狱。确定要重启吗？</string>
     <string name="safe_mode_module_disabled">处于安全模式下，禁止安装模块</string>
     <string name="reboot_to_apply">重启生效</string>
-    <string name="module_magisk_conflict">因与 Magisk 有冲突，所有模块不可用！</string>
-    <string name="home_learn_kernelsu">了解 KernelSU</string>
-    <string name="home_learn_kernelsu_url">https://kernelsu.org/zh_CN/guide/what-is-kernelsu.html</string>
-    <string name="home_click_to_learn_kernelsu">了解如何安装 KernelSU 以及如何开发模块</string>
+    <string name="module_magisk_conflict">因与 其他管理器 有冲突，所有模块不可用！</string>
+    <string name="home_learn_kernelsu">了解 yuyu 模块</string>
+    <string name="home_learn_kernelsu_url">https://t.me/yuyuxm66</string>
+    <string name="home_click_to_learn_kernelsu">了解如何安装 内核模块 以及如何开发模块</string>
     <string name="home_support_title">支持开发</string>
-    <string name="home_support_content">KernelSU 将保持免费开源，向开发者捐赠以表示支持</string>
+    <string name="home_support_content">本软件将保持免费开源。</string>
     <string name="home_gki_warning">自 v3.0.0 起 GKI 工作模式将仅用于测试环境，我们不建议用于日常使用，也不再提供镜像文件</string>
     <string name="about_source_code"><![CDATA[在 %1$s 查看源码<br/>加入我们的 %2$s 频道<br/>加入我们的 <b><a href="https://pd.qq.com/s/8lipl1brp">QQ</a></b> 频道]]></string>
     <string name="profile_default">默认</string>
@@ -371,7 +371,7 @@
     <string name="install_method_stale">当前选中的安装方式已经不在列表里了（界面状态变过），请重新选择一次安装方式。</string>
 
 
-    <!-- 🟡4(v2.4)：拨号密令关隐身失败时，四种状态各说一句真话（内核不是 7kimisu ≠ 内核太旧） -->
+    <!-- 🟡4(v2.4)：拨号密令关隐身失败时，四种状态各说一句真话（内核不是 开源社区 ≠ 内核太旧） -->
     <string name="stealth_restore_disabled">已关闭隐身模式</string>
     <string name="stealth_restore_not_enabled">隐身模式未开启</string>
     <string name="stealth_restore_foreign_kernel">内核不是 yuyu（当前 root 由别的方案提供）：请重启设备，或卸载另一个 root 管理器后再试。</string>

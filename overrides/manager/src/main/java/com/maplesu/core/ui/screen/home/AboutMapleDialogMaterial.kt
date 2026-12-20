@@ -50,8 +50,6 @@ internal fun AboutMapleDialogMaterial(showModes: Boolean, onDismiss: () -> Unit)
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
         )
-        CreditsMaterial()
-        dev.maplesu.manager.jailbreak.JailbreakSpecialThanks(textRes = R.string.about_maple_special_thanks)
     }
 }
 

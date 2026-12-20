@@ -158,27 +158,27 @@ private fun DeclarationScreen(onBack: () -> Unit) {
         ) {
             Text("关于本项目", color = GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text(
-                "本软件由 阿良 基于开源项目 MapleSU（作者 MapleAutumn，仓库 FengQiuFQ/MapleSU）二次修改与定制：" +
-                    "重新设计了界面风格，内置了 yuyu守护引擎 主模块与检测器，补充了开机自动部署、环境守护评分、终端管理器与环境检测速查等功能。",
+                "yuyu 主控 · 一个自带隐藏能力的 Root 管理器：" +
+                    "内置 yuyu 守护引擎主模块与检测器，提供开机自动部署、环境守护评分、终端管理器、外观工坊与检测速查等功能。",
                 color = CREAM, fontSize = 13.sp, lineHeight = 20.sp
             )
             Text(
-                "在此向原作者 MapleAutumn 以及 MapleSU、KernelSU（weishu）、KernelPatch、Magisk 等全部上游开源作者致以诚挚的感谢。" +
-                    "本版本沿用并保留原项目及其上游组件的开源许可与署名。",
+                "感谢所有开源作者。" +
+                    "开源许可与版权声明可在「开源许可」页查看。",
                 color = CREAM, fontSize = 13.sp, lineHeight = 20.sp
             )
             Text("修改者与维护", color = GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text(
-                "作者圈名：阿良｜TG 频道：@yuyuxm66\n" +
-                    "二次修改范围：界面风格与品牌、主模块页、内置模块与检测器打包、开机自动部署逻辑、环境守护评分、终端管理器、云端公告与环境检测速查资料。",
+                "作者：yuyu｜TG 频道：@yuyuxm66\n" +
+                    "功能范围：界面与品牌、主模块页、内置模块与检测器、开机自动部署、环境守护评分、终端管理器、云端公告与外观工坊。",
                 color = CREAM, fontSize = 13.sp, lineHeight = 20.sp
             )
             Text("使用声明", color = GOLD, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text(
                 "1. 本软件仅供个人学习、研究与技术交流使用，请勿用于商业用途或任何违法用途。\n" +
                     "2. 修改、刷机、Root 存在风险，请自行评估并承担相应后果。\n" +
-                    "3. 原项目版权归原作者所有；本版本对源码的修改部分由 阿良 负责。\n" +
-                    "4. 若原项目作者认为本二次修改存在不妥，可联系修改者处理。",
+                    "3. 开源许可与版权声明见「开源许可」页。\n" +
+                    "4. 如有问题可通过 TG 频道联系。",
                 color = CREAM, fontSize = 13.sp, lineHeight = 20.sp
             )
         }

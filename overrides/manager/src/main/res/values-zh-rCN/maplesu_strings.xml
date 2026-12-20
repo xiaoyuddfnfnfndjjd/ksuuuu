@@ -52,7 +52,7 @@
     <string name="module_type_confirmation_required">请确认模块类型以继续</string>
     <string name="module_type_ambiguous">混合模块（需确认）</string>
     <string name="module_type_unknown">无法识别模块类型</string>
-    <string name="module_type_ambiguous_hint">同时检测到 yuyu_Ultra 与 KernelSU 脚本特征，请先选择按哪种类型安装：</string>
+    <string name="module_type_ambiguous_hint">同时检测到 yuyu_Ultra 与 内核模块 脚本特征，请先选择按哪种类型安装：</string>
     <string name="module_type_unknown_reason">无法识别模块类型，已禁用安装（%1$s）。</string>
     <string name="module_type_unsupported_in_ksu">Normal 模式不支持 yuyu_Ultra 原生模块。</string>
     <string name="module_type_evidence_title">判断依据</string>

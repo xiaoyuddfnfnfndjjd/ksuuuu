@@ -53,8 +53,6 @@ internal fun AboutMapleDialogMiuix(show: Boolean, showModes: Boolean, onDismiss:
             fontWeight = FontWeight.Medium,
             color = colorScheme.onSurface,
         )
-        CreditsMiuix()
-        dev.maplesu.manager.jailbreak.JailbreakSpecialThanks(textRes = R.string.about_maple_special_thanks)
     }
 }
 

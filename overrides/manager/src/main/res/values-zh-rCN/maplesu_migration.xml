@@ -82,9 +82,9 @@
     <string name="migration_stage_unavailable">暂时无法迁移</string>
 
     <!-- families -->
-    <string name="migration_family_ksu">KernelSU</string>
-    <string name="migration_family_maplesu">KernelSU（7K）</string>
-    <string name="migration_family_magisk">Magisk</string>
+    <string name="migration_family_ksu">内核模块</string>
+    <string name="migration_family_maplesu">内核模块（7K）</string>
+    <string name="migration_family_magisk">其他管理器</string>
     <string name="migration_family_apatch">APatch</string>
     <string name="migration_family_unknown">未识别的 Root 管理器</string>
 

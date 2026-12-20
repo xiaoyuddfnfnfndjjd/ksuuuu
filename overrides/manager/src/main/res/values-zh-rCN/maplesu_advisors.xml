@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 「关于 MapleSU」里的用户顾问计划卡片 · 简体中文。与 values/maplesu_advisors.xml 键一一对应。 -->
+<!-- 「关于 开源项目」里的用户顾问计划卡片 · 简体中文。与 values/maplesu_advisors.xml 键一一对应。 -->
 <resources>
     <string name="advisors_language">zh</string>
     <string name="advisors_title">yuyu 用户顾问计划</string>

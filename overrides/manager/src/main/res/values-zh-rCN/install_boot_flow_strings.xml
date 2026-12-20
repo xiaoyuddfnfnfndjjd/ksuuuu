@@ -12,7 +12,7 @@
     <string name="install_step_target_mode">目标工作模式</string>
     <string name="install_step_partition">目标镜像</string>
     <string name="install_partition_fixed">此模式下固定：%1$s</string>
-    <string name="install_target_normal_ready">修补 %1$s · KernelSU %2$s</string>
+    <string name="install_target_normal_ready">修补 %1$s · 内核模块 %2$s</string>
     <string name="install_target_information">安装信息</string>
     <string name="install_kernel_pairing_required_title">需要 yuyu 配对</string>
     <string name="install_kernel_pairing_required">请先完成 yuyu 配对，然后重新打开安装页。</string>

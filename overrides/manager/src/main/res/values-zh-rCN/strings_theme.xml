@@ -27,7 +27,7 @@
     <string name="theme_package_title">主题包</string>
     <string name="theme_package_export">导出主题包</string>
     <string name="theme_package_import">导入主题包</string>
-    <string name="theme_package_import_summary">兼容 FinaSU / FolkPatch FPT 与 SukiSU / Nova</string>
+    <string name="theme_package_import_summary">兼容常见主题包格式</string>
     <string name="theme_reset">恢复默认主题</string>
     <string name="theme_reset_summary">保留界面风格与业务设置</string>
     <string name="theme_busy">正在处理主题…</string>
@@ -171,15 +171,15 @@
     <string name="theme_counts_summary">已授权：%1$s · 已启用模块：%2$s</string>
     <string name="theme_home_large">大卡片</string>
     <string name="theme_home_small">小卡片</string>
-    <string name="theme_home_three">三卡片 · FinaSU</string>
+    <string name="theme_home_three">三卡片 · 主题库</string>
     <string name="theme_home_layout_scope">首页排版与 版式风格 均由你选择，导入主题会保留这两项。主题资源适配上方卡片，下方管理器信息沿用 yuyu 设计。恢复默认主题会还原首页排版。</string>
     <string name="theme_catalog_source">主题源</string>
     <string name="theme_catalog_custom">自定义源</string>
     <string name="theme_catalog_url">主题索引地址</string>
-    <string name="theme_catalog_url_hint">填写兼容 FinaSU 索引格式的 HTTPS JSON 地址。切换源后，已下载的主题仍保留在“我的主题”。</string>
+    <string name="theme_catalog_url_hint">填写兼容 主题库 索引格式的 HTTPS JSON 地址。切换源后，已下载的主题仍保留在“我的主题”。</string>
     <string name="theme_catalog_url_invalid">请填写有效的 HTTPS 索引地址，且不含用户名、密码或片段。</string>
     <string name="theme_catalog_maple_summary">yuyu 主题商店。安装主题会保留你选择的首页排版和设计语言。</string>
-    <string name="theme_catalog_fina_summary">浏览 FinaSU 主题商店，支持的卡面资源会适配 yuyu 的首页排版。</string>
+    <string name="theme_catalog_fina_summary">浏览 主题库 主题商店，支持的卡面资源会适配 yuyu 的首页排版。</string>
     <string name="theme_reset_question">是否恢复为默认主题？</string>
     <string name="theme_reset_confirm">恢复默认</string>
     <string name="theme_reset_comic">启用 yuyu 海报 预设</string>
